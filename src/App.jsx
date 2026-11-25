@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useMemo } from 'react'
+import { flushSync } from 'react-dom'
 import { AppConfig } from './config.js'
 import { CsvParser } from './lib/csvParser.js'
 import { FeatureMapper } from './lib/featureMapper.js'
@@ -44,6 +45,8 @@ export default function App() {
   const [isImporting, setIsImporting] = useState(false)
   const [importProgress, setImportProgress] = useState(null)
   const [showActivityModal, setShowActivityModal] = useState(false)
+  const [batchSize, setBatchSize] = useState(AppConfig.defaultBatchSize)
+  const [isPrinting, setIsPrinting] = useState(false)
   const fileRef = useRef(null)
   const runnerRef = useRef(null)
   const hasInit = useRef(false)
@@ -74,6 +77,20 @@ export default function App() {
     }).catch(() => {
       error('onnxruntime-web failed to load (<code>' + AppConfig.ortCdn + '</code>). Check your connection and reload.')
     })
+  }, [])
+
+  // The full-print table is expensive for large datasets, so it is only mounted
+  // while a print is actually happening. flushSync makes the DOM ready before the
+  // browser snapshots the page — covers both the Print button and Ctrl+P.
+  useEffect(() => {
+    const before = () => flushSync(() => setIsPrinting(true))
+    const after = () => flushSync(() => setIsPrinting(false))
+    window.addEventListener('beforeprint', before)
+    window.addEventListener('afterprint', after)
+    return () => {
+      window.removeEventListener('beforeprint', before)
+      window.removeEventListener('afterprint', after)
+    }
   }, [])
 
   const allModels = AppConfig.models
@@ -199,35 +216,39 @@ export default function App() {
     setRunProgress({ current: 0, total: models.length, label: 'Preparing…' })
     note('Running inference on <strong>' + rows.length + ' row(s)</strong> × ' + models.length + ' model(s) — CPU/WASM, local only…')
     const newResults = { ...results }
-    const CHUNK = 800
     try {
       for (let i = 0; i < models.length; i++) {
         const m = models[i]
         setRunProgress({ current: i + 1, total: models.length, label: m.label })
         note('Loading <code>' + m.file + '</code> …')
-        await new Promise((r) => setTimeout(r, 30))
+        // One macrotask yield so the "Loading…" status paints before WASM
+        // parsing of a large model (e.g. the 56 MB Random Forest) blocks the UI.
+        await new Promise((r) => setTimeout(r, 0))
         await runnerRef.current.ensureModel(m.id)
-        const chunkCount = Math.ceil(rows.length / CHUNK)
-        let allLabels = []
-        let allProba = []
-        for (let c = 0; c < chunkCount; c++) {
-          const start = c * CHUNK
-          const end = Math.min(start + CHUNK, rows.length)
-          if (chunkCount > 1) {
+        const batchCount = Math.ceil(rows.length / batchSize)
+        // Pre-sized arrays: avoids repeated spread-pushes of large batches.
+        const allLabels = new Array(rows.length)
+        const allProba = new Array(rows.length)
+        for (let b = 0; b < batchCount; b++) {
+          const start = b * batchSize
+          const end = Math.min(start + batchSize, rows.length)
+          if (batchCount > 1) {
             setRunProgress({ current: i + 1, total: models.length, label: `${m.label} ${end}/${rows.length}` })
           }
-          const chunk = rows.slice(start, end)
-          const out = await runnerRef.current.predict(m.id, chunk)
-          allLabels.push(...out.labels)
-          allProba.push(...out.proba)
+          const out = await runnerRef.current.predict(m.id, rows.slice(start, end))
+          for (let k = start; k < end; k++) {
+            allLabels[k] = out.labels[k - start]
+            allProba[k] = out.proba[k - start]
+          }
+          // Cheap macrotask yield lets the progress overlay paint between batches.
+          // requestAnimationFrame forced a full ~16ms frame per chunk; setTimeout(0)
+          // is ~1ms and keeps even 5k+ row runs responsive without that tax.
           await new Promise((r) => setTimeout(r, 0))
-          await new Promise((r) => requestAnimationFrame(() => r()))
         }
         const packed = allLabels.map((label, idx) => ({ label, proba: allProba[idx][AppConfig.atRiskClass], band: RiskBands.bandOf(allProba[idx][AppConfig.atRiskClass]) }))
         newResults[m.id] = packed
         setResults({ ...newResults })
         info('<strong>' + m.label + '</strong>: ' + packed.length + ' prediction(s) ready.')
-        await new Promise((r) => setTimeout(r, 16))
       }
       setSummary(buildSummary(models, newResults))
       info('Done — all models completed.')
@@ -254,10 +275,10 @@ export default function App() {
       {activeTab === 'dashboard' && (
         <main id="main" tabIndex={-1} className="max-w-[1200px] mx-auto px-4 sm:px-6 py-6 sm:py-8">
           <div className="flex flex-col gap-6">
-            <Controls selectedModel={selectedModel} onModelChange={setSelectedModel} onFileChange={handleFile} onClear={clearAll} onRun={run} isRunning={isRunning} runProgress={runProgress} fileInputRef={fileRef} uploadedFile={uploadedFile} rowCount={rows.length} onShowActivity={() => setShowActivityModal(true)} activityCount={status.length} />
+            <Controls selectedModel={selectedModel} onModelChange={setSelectedModel} onFileChange={handleFile} onClear={clearAll} onRun={run} isRunning={isRunning} runProgress={runProgress} fileInputRef={fileRef} uploadedFile={uploadedFile} rowCount={rows.length} onShowActivity={() => setShowActivityModal(true)} activityCount={status.length} batchSize={batchSize} onBatchSizeChange={setBatchSize} batchOptions={AppConfig.batchSizes} />
             <Summary summary={summary} />
             <Charts results={results} chartModel={chartModel} />
-            <ResultsTable rows={rows} results={results} activeModels={activeModels} allModels={allModels} selectedModelId={selectedModel} selectedRow={selectedRow} onSelectRow={setSelectedRow} />
+            <ResultsTable rows={rows} results={results} activeModels={activeModels} allModels={allModels} selectedModelId={selectedModel} selectedRow={selectedRow} onSelectRow={setSelectedRow} isPrinting={isPrinting} />
             <ExportSection onPrint={() => window.print()} onCsv={exportCsv} onJson={exportJson} />
           </div>
         </main>

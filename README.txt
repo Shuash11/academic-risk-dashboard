@@ -104,6 +104,16 @@ Run-all ................ Batched per-model inference [N,1] tensors; outputs
                          label [N] + probabilities [N,2], class 1 = at-risk
                          on the student's NEXT record. Per-row label +
                          P(at-risk) + band per model.
+                         Batch size selector (Input panel): Small 500 /
+                         Balanced 2,000 (default) / Large 5,000 rows per ONNX
+                         call. Larger batches amortize WASM kernel-launch
+                         overhead on big files (faster); smaller batches yield
+                         to the UI more often (smoother progress). Progress
+                         yields use setTimeout(0) (~1ms), not a forced
+                         requestAnimationFrame (~16ms) per batch. The full
+                         print-only table is mounted only during a print
+                         (beforeprint/afterprint) so 5k+ rows don't rebuild
+                         the DOM after every model.
 Summary ................ Counts, predicted at-risk counts/rates, mean
                          P(at-risk), band distribution per model.
                          DESCRIPTIVE ONLY — not recall/precision/validation.

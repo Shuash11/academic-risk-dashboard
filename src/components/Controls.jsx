@@ -11,6 +11,9 @@ export function Controls({
   rowCount,
   onShowActivity,
   activityCount,
+  batchSize,
+  onBatchSizeChange,
+  batchOptions,
 }) {
   return (
     <section className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-7 shadow-sm">
@@ -160,6 +163,19 @@ export function Controls({
                 <>Run predictions <span className="w-6 h-6 rounded-full bg-slate-900 text-white flex items-center justify-center text-xs">→</span></>
               )}
             </button>
+          </div>
+          <div className="relative mt-4 pt-4 border-t border-white/10 flex flex-wrap items-center gap-x-3 gap-y-2">
+            <label htmlFor="batch-size" className="text-xs font-semibold text-slate-200">Batch size</label>
+            <select
+              id="batch-size"
+              value={batchSize}
+              onChange={(e) => onBatchSizeChange(Number(e.target.value))}
+              disabled={isRunning}
+              className="text-xs rounded-lg border border-white/20 bg-white/10 text-white px-2.5 py-1.5 disabled:opacity-50 focus-ring"
+            >
+              {(batchOptions || []).map((b) => <option key={b.value} value={b.value} className="text-slate-900">{b.label}</option>)}
+            </select>
+            <span className="text-[0.7rem] text-slate-400">Larger = faster on big files · smaller = smoother progress</span>
           </div>
           {isRunning && <p className="relative mt-3 text-[0.7rem] text-slate-400">Buttons locked until scoring finishes · you'll see live updates in the activity log</p>}
         </div>

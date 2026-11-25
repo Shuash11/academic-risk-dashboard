@@ -108,7 +108,7 @@ function StudentGroup({ group, models, results, selectedRow, onSelectRow, isExpa
   )
 }
 
-export function ResultsTable({ rows, results, activeModels, allModels, selectedModelId, selectedRow, onSelectRow }) {
+export function ResultsTable({ rows, results, activeModels, allModels, selectedModelId, selectedRow, onSelectRow, isPrinting }) {
   const models = activeModels.length ? activeModels : selectedModelId === 'compare-all' ? allModels : allModels.filter((m) => m.id === selectedModelId)
   const hasRows = rows.length > 0
   const [page, setPage] = useState(1)
@@ -318,8 +318,9 @@ export function ResultsTable({ rows, results, activeModels, allModels, selectedM
         ))}
       </div>
 
-      {/* print-only full table — all rows & all columns */}
-      <div className="print-only hidden">
+      {/* print-only full table — mounted only during a print so 5k+ rows don't
+          rebuild the DOM on every results update. See App.jsx beforeprint/afterprint. */}
+      {isPrinting && <div className="print-only hidden">
         <div className="mt-4 text-xs font-semibold text-slate-700">Student predictions — full ({rows.length} rows, all columns)</div>
         <table className="w-full text-[7pt] border-collapse mt-2">
           <thead>
@@ -349,7 +350,7 @@ export function ResultsTable({ rows, results, activeModels, allModels, selectedM
             ))}
           </tbody>
         </table>
-      </div>
+      </div>}
 
       {/* pagination */}
       <div className="mt-4 flex flex-col sm:flex-row items-center justify-between gap-3 screen-only">
