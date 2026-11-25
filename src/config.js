@@ -39,5 +39,14 @@ export const AppConfig = {
     categoricalMode: { program: 'BS CRIM', enrollHist: 'Enrollment #1', prevStanding: 'Good Standing' },
   },
   // No row cap: the full imported dataset is scored (panel revision #1).
+  // Inference batching: one ONNX run per batch of rows. Larger batches amortize
+  // WASM kernel-launch overhead (faster on big files); smaller batches yield to
+  // the UI more often (smoother progress on low-end devices). User-selectable.
+  batchSizes: [
+    { value: 500, label: 'Small — 500 rows (smoothest)' },
+    { value: 2000, label: 'Balanced — 2,000 rows (recommended)' },
+    { value: 5000, label: 'Large — 5,000 rows (fastest)' },
+  ],
+  defaultBatchSize: 2000,
   reportTitle: 'Academic Risk Report',
 }
