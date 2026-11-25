@@ -63,6 +63,8 @@ const MODEL_COLORS = {
   naive_bayes: '#d97706',
 }
 
+const pct = (x) => (x == null ? '—' : (x * 100).toFixed(2) + '%')
+
 const METRIC_LABELS = {
   accuracy: 'Accuracy',
   precision: 'Precision',
@@ -131,6 +133,12 @@ export function ModelEvaluation() {
   // False alarms per 10 alerts = 10 × (1 − precision): precision 0.1076 → ~9 of 10.
   const alertsInTen = bestMetrics && bestMetrics.precision != null ? Math.round(10 * (1 - bestMetrics.precision)) : null
   const flaggedShare = bestMetrics ? ((1 - bestMetrics.specificity) * 100).toFixed(1) : null
+
+  // Worked calculation sourced from the winning model's stored confusion matrix.
+  const worked = bestMetrics && bestMetrics.tp != null ? {
+    tp: bestMetrics.tp, fp: bestMetrics.fp, fn: bestMetrics.fn, tn: bestMetrics.tn,
+    n: bestMetrics.tp + bestMetrics.fp + bestMetrics.fn + bestMetrics.tn,
+  } : null
 
   // SMOTE effect on recall, computed per model from the per-variant data.
   const smoteImprovesAll = models.every(([, m]) => {
@@ -211,6 +219,7 @@ export function ModelEvaluation() {
                 <th className="py-3 px-4 font-semibold text-right">ROC-AUC</th>
                 <th className="py-3 px-4 font-semibold text-right">PR-AUC</th>
                 <th className="py-3 px-4 font-semibold text-right">Specificity</th>
+                <th className="py-3 px-4 font-semibold text-right" title="Mean recall across the student-grouped 5-fold CV">CV recall*</th>
                 <th className="py-3 px-4 font-semibold text-right">Threshold</th>
               </tr>
             </thead>
@@ -239,6 +248,7 @@ export function ModelEvaluation() {
                     <td className="py-3 px-4 text-right tabular-nums font-medium">{(mt.roc_auc * 100).toFixed(1)}%</td>
                     <td className="py-3 px-4 text-right tabular-nums font-medium">{(mt.pr_auc * 100).toFixed(1)}%</td>
                     <td className="py-3 px-4 text-right tabular-nums font-medium">{(mt.specificity * 100).toFixed(1)}%</td>
+                    <td className="py-3 px-4 text-right tabular-nums font-medium">{m.variants?.[variantView]?.cv?.mean_recall != null ? (m.variants[variantView].cv.mean_recall * 100).toFixed(1) + '%' : '—'}</td>
                     <td className="py-3 px-4 text-right tabular-nums font-medium">{mt.threshold}</td>
                   </tr>
                 )
@@ -247,7 +257,7 @@ export function ModelEvaluation() {
           </table>
         </div>
         <p className="px-4 py-3 text-xs text-slate-500 border-t border-slate-100">
-          Best model selected by highest test recall — the primary metric ({design.evaluation_hierarchy}).
+          Best model selected by highest test recall — the primary metric ({design.evaluation_hierarchy}). *CV recall = mean recall across student-grouped 5-fold cross-validation for the selected variant; '—' means no tuned folds (Dummy / Naive Bayes).
         </p>
       </div>
 
@@ -289,6 +299,50 @@ export function ModelEvaluation() {
               <strong>What it means:</strong> Precision {bestMetrics.precision.toFixed(4)} means roughly {alertsInTen} of every 10 alerts were false alarms; specificity {bestMetrics.specificity.toFixed(4)} means {flaggedShare}% of not-at-risk students were flagged — outputs must remain supplementary to human judgment.
             </li>
           </ul>
+        </div>
+      )}
+
+      {worked && (
+        <div className="mt-6 rounded-2xl bg-white border border-slate-200 p-6">
+          <h3 className="font-bold text-slate-900">Formulas and worked calculation</h3>
+          <p className="mt-1 text-sm text-slate-600">
+            Every indicator is computed from the four confusion-matrix counts: TP = correctly flagged at-risk, FP = false alarm, FN = missed at-risk, TN = correctly left alone.
+          </p>
+          <div className="mt-4 overflow-x-auto rounded-xl border border-slate-200">
+            <table className="w-full text-sm">
+              <thead className="bg-slate-50 text-xs text-slate-600">
+                <tr className="text-left">
+                  <th className="py-2 px-4 font-semibold">Indicator</th>
+                  <th className="py-2 px-4 font-semibold">Formula</th>
+                  <th className="py-2 px-4 font-semibold text-right">Value — {best?.label}{bestSuffix}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                <tr><td className="py-2 px-4 font-medium">Accuracy</td><td className="py-2 px-4 font-mono text-xs">(TP + TN) / (TP + TN + FP + FN)</td><td className="py-2 px-4 text-right tabular-nums">{pct(bestMetrics.accuracy)}</td></tr>
+                <tr><td className="py-2 px-4 font-medium">Precision</td><td className="py-2 px-4 font-mono text-xs">TP / (TP + FP)</td><td className="py-2 px-4 text-right tabular-nums">{pct(bestMetrics.precision)}</td></tr>
+                <tr><td className="py-2 px-4 font-medium">Recall (primary)</td><td className="py-2 px-4 font-mono text-xs">TP / (TP + FN)</td><td className="py-2 px-4 text-right tabular-nums font-bold">{pct(bestMetrics.recall)}</td></tr>
+                <tr><td className="py-2 px-4 font-medium">Specificity</td><td className="py-2 px-4 font-mono text-xs">TN / (TN + FP)</td><td className="py-2 px-4 text-right tabular-nums">{pct(bestMetrics.specificity)}</td></tr>
+                <tr><td className="py-2 px-4 font-medium">F1-Score</td><td className="py-2 px-4 font-mono text-xs">2 × Precision × Recall / (Precision + Recall)</td><td className="py-2 px-4 text-right tabular-nums">{pct(bestMetrics.f1_score)}</td></tr>
+                <tr><td className="py-2 px-4 font-medium">ROC-AUC</td><td className="py-2 px-4 text-xs">Area under ROC curve (TPR vs FPR across thresholds)</td><td className="py-2 px-4 text-right tabular-nums">{pct(bestMetrics.roc_auc)}</td></tr>
+                <tr><td className="py-2 px-4 font-medium">PR-AUC</td><td className="py-2 px-4 text-xs">Area under precision–recall curve (imbalanced target)</td><td className="py-2 px-4 text-right tabular-nums">{pct(bestMetrics.pr_auc)}</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div className="mt-4 rounded-xl bg-slate-50 border border-slate-200 p-4">
+            <p className="text-sm font-bold text-slate-900">Worked example — {best?.label}{bestSuffix}, held-out {yearRange(ds.test_years)} test set</p>
+            <p className="mt-1 text-xs text-slate-600">
+              TP = {worked.tp.toLocaleString()}, FP = {worked.fp.toLocaleString()}, FN = {worked.fn.toLocaleString()}, TN = {worked.tn.toLocaleString()}; N = {worked.n.toLocaleString()}.
+            </p>
+            <ul className="mt-2 space-y-1 text-xs text-slate-700 font-mono">
+              <li>Accuracy = ({worked.tp} + {worked.tn}) / {worked.n} = {bestMetrics.accuracy.toFixed(4)}</li>
+              <li>Precision = {worked.tp} / ({worked.tp} + {worked.fp}) = {bestMetrics.precision.toFixed(4)}</li>
+              <li>Recall = {worked.tp} / ({worked.tp} + {worked.fn}) = {bestMetrics.recall.toFixed(4)}</li>
+              <li>Specificity = {worked.tn} / ({worked.tn} + {worked.fp}) = {bestMetrics.specificity.toFixed(4)}</li>
+              <li>F1 = 2 × Precision × Recall / (Precision + Recall) = {bestMetrics.f1_score.toFixed(4)}</li>
+              <li>ROC-AUC = {bestMetrics.roc_auc.toFixed(4)} · PR-AUC = {bestMetrics.pr_auc.toFixed(4)} (threshold-independent curve areas)</li>
+            </ul>
+            <p className="mt-2 text-[0.7rem] text-slate-500">Counts come directly from the model's confusion matrix in <code className="bg-white border border-slate-200 rounded px-1">model_metrics.json</code>; displayed percentages are the same values rounded to two decimals.</p>
+          </div>
         </div>
       )}
 

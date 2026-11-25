@@ -56,6 +56,16 @@ export function Summary({ summary }) {
               </tbody>
             </table>
           </div>
+          {/* Panel revision #6: explain why a Medium-band count is not a classification result. */}
+          <div className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3">
+            <p className="text-xs font-bold uppercase tracking-wide text-amber-900">How labels and risk bands are decided — and why Medium does not mean at-risk</p>
+            <p className="mt-1 text-xs leading-relaxed text-amber-900">
+              The model's <strong>label</strong> is 1 (at-risk) only when P(at-risk) ≥ 0.5 — the classification threshold used in training. The <strong>band</strong> is a separate presentation cutoff: Low ≤ 0.39, Medium 0.40–0.69, High ≥ 0.70. A student can therefore be labeled not-at-risk yet appear in the Medium band (any probability from 0.40 to 0.49). Band counts are for triage only, not classification results or validated institutional thresholds.
+            </p>
+            <p className="mt-1 text-xs leading-relaxed text-amber-900">
+              If the Naive Bayes results showed <strong>1,778 predictions in Medium</strong>, that is the number of student-semester predictions whose probability fell in the 0.40–0.69 range — one student with several enrollments can appear more than once. It does not mean 1,778 distinct students were classified at-risk. Read the label column for the model's decision; use the band for prioritization.
+            </p>
+          </div>
         </>
       )}
     </section>

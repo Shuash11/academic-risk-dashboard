@@ -12,6 +12,11 @@
 //   - segments without a trailing grade are skipped and COUNTED (auditable coverage)
 //   - if no values parse at all -> NaN for all three (the ONNX graphs
 //     median-impute in-graph: n_subjects_t 9.0, mean_grade_t ~1.7333, n_failed_grades_t 0.0)
+//
+// Panel revision #7: the subject code and individual grade are ALSO retained
+// as `subjects: [{ code, grade }]`. This is display-only — the three aggregates
+// above (and therefore the 11-input ONNX contract) are unchanged. BUSP is the
+// business subject grade the panel asked to surface.
 
 const GRADE_RE = /:\s*([0-9]+(?:\.[0-9]+)?)\s*$/
 const FAILING_GRADE = 5.0
@@ -21,9 +26,10 @@ const EMPTY_RESULT = Object.freeze({ nSubjects: NaN, meanGrade: NaN, nFailedGrad
 export class GradeParser {
   parse(raw) {
     // Python: None / NaN -> (None, None, None) with no skipped counting.
-    if (raw == null || (typeof raw === 'number' && isNaN(raw))) return { ...EMPTY_RESULT }
+    if (raw == null || (typeof raw === 'number' && isNaN(raw))) return { ...EMPTY_RESULT, subjects: [] }
 
     const values = []
+    const subjects = []
     let skipped = 0
     const segments = String(raw).split(';')
     for (let i = 0; i < segments.length; i++) {
@@ -33,10 +39,11 @@ export class GradeParser {
       if (!match) { skipped++; continue }
       // Regex guarantees digits only, so Number() is exact and finite here.
       values.push(Number(match[1]))
+      subjects.push({ code: segment.slice(0, match.index).trim(), grade: values[values.length - 1] })
     }
 
     if (values.length === 0) {
-      return { nSubjects: NaN, meanGrade: NaN, nFailedGrades: NaN, skipped }
+      return { nSubjects: NaN, meanGrade: NaN, nFailedGrades: NaN, skipped, subjects }
     }
 
     let sum = 0
@@ -51,6 +58,7 @@ export class GradeParser {
       meanGrade: sum / values.length,
       nFailedGrades: nFailed,
       skipped,
+      subjects,
     }
   }
 }

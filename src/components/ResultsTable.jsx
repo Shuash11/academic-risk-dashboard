@@ -19,22 +19,29 @@ function worstBand(bands) {
   return worst
 }
 
+// Shared band summary: the filter and the rendered group must agree exactly
+// on a student's band (worst across the run's models and enrollments).
+function bandSummaryFor(group, models, results) {
+  const bands = []
+  let worstProb = 0
+  group.indices.forEach((idx) => {
+    models.forEach((m) => {
+      const r = results[m.id] ? results[m.id][idx] : null
+      if (r) { bands.push(r.band); worstProb = Math.max(worstProb, r.proba) }
+    })
+  })
+  return {
+    count: group.rows.length,
+    worstBand: bands.length > 0 ? worstBand(bands) : { name: 'Low', css: 'band-low' },
+    worstProb,
+    bandNames: [...new Set(bands.map((b) => b.name))],
+  }
+}
+
 function StudentGroup({ group, models, results, selectedRow, onSelectRow, isExpanded, onToggle }) {
   const { displayId, indices, rows: groupRows } = group
 
-  const groupSummary = useMemo(() => {
-    const bands = []
-    let worstProb = 0
-    indices.forEach((idx) => {
-      models.forEach((m) => {
-        const r = results[m.id] ? results[m.id][idx] : null
-        if (r) { bands.push(r.band); worstProb = Math.max(worstProb, r.proba) }
-      })
-    })
-    const uniqueBands = [...new Set(bands.map((b) => b.name))]
-    const wb = bands.length > 0 ? worstBand(bands) : { name: 'Low', css: 'band-low' }
-    return { count: groupRows.length, worstBand: wb, worstProb, bandNames: uniqueBands }
-  }, [indices, models, results, groupRows])
+  const groupSummary = useMemo(() => bandSummaryFor(group, models, results), [group, models, results])
 
   return (
     <div className="border border-slate-200 rounded-xl overflow-hidden bg-white">
@@ -108,6 +115,15 @@ export function ResultsTable({ rows, results, activeModels, allModels, selectedM
   const [pageSize, setPageSize] = useState(10)
   const [expandedGroups, setExpandedGroups] = useState(new Set())
   const [search, setSearch] = useState('')
+  const [program, setProgram] = useState('All programs')
+  const [risk, setRisk] = useState('All risks')
+  const [sort, setSort] = useState('Original order')
+
+  const programs = useMemo(() => {
+    const found = new Set()
+    rows.forEach((r) => { if (r.program && r.program.trim()) found.add(r.program.trim()) })
+    return Array.from(found).sort((a, b) => a.localeCompare(b))
+  }, [rows])
 
   const grouped = useMemo(() => {
     if (!hasRows) return []
@@ -123,10 +139,28 @@ export function ResultsTable({ rows, results, activeModels, allModels, selectedM
   }, [rows, hasRows])
 
   const filteredGrouped = useMemo(() => {
-    if (!search.trim()) return grouped
-    const q = search.toLowerCase()
-    return grouped.filter((g) => g.displayId.toLowerCase().includes(q))
-  }, [grouped, search])
+    let out = grouped
+    // Panel revisions #2 and #9: academic-program and high-risk filtering.
+    if (program !== 'All programs') {
+      out = out.filter((g) => g.rows.some((r) => (r.program || '').trim() === program))
+    }
+    if (risk !== 'All risks') {
+      out = out.filter((g) => bandSummaryFor(g, models, results).worstBand.name === risk)
+    }
+    const q = search.trim().toLowerCase()
+    if (q) out = out.filter((g) => g.displayId.toLowerCase().includes(q))
+    if (sort === 'Student ID') {
+      out = [...out].sort((a, b) => a.displayId.localeCompare(b.displayId))
+    } else if (sort === 'Program A–Z' || sort === 'Program Z–A') {
+      const dir = sort === 'Program A–Z' ? 1 : -1
+      out = [...out].sort((a, b) => {
+        const pa = (a.rows[0]?.program || '').toLowerCase()
+        const pb = (b.rows[0]?.program || '').toLowerCase()
+        return dir * (pa.localeCompare(pb) || a.displayId.localeCompare(b.displayId))
+      })
+    }
+    return out
+  }, [grouped, program, risk, search, sort, models, results])
 
   const totalGroups = filteredGrouped.length
   const totalPages = Math.max(1, Math.ceil(totalGroups / pageSize))
@@ -135,7 +169,7 @@ export function ResultsTable({ rows, results, activeModels, allModels, selectedM
   const end = Math.min(start + pageSize, totalGroups)
   const pageGroups = filteredGrouped.slice(start, end)
 
-  useEffect(() => { setPage(1) }, [totalGroups, pageSize, selectedModelId, activeModels.length])
+  useEffect(() => { setPage(1) }, [totalGroups, pageSize, selectedModelId, activeModels.length, program, risk, sort, search])
   useEffect(() => {
     if (selectedRow >= 0 && hasRows) {
       const targetId = rows[selectedRow]?.displayId
@@ -149,6 +183,15 @@ export function ResultsTable({ rows, results, activeModels, allModels, selectedM
       }
     }
   }, [selectedRow, pageSize])
+
+  const clearFilters = () => {
+    setProgram('All programs')
+    setRisk('All risks')
+    setSort('Original order')
+    setSearch('')
+    setPage(1)
+  }
+  const hasFilters = program !== 'All programs' || risk !== 'All risks' || sort !== 'Original order' || search.trim() !== ''
 
   const toggleGroup = (id) => {
     setExpandedGroups((prev) => {
@@ -200,13 +243,41 @@ export function ResultsTable({ rows, results, activeModels, allModels, selectedM
         </div>
         <div className="flex items-center gap-2 text-xs">
           <span className="text-slate-500 hidden sm:inline">Students per page</span>
-          <select value={pageSize} onChange={(e) => setPageSize(Number(e.target.value))} className="border border-slate-200 rounded-full bg-white px-2.5 py-1.5 text-sm font-medium">
+          <select value={pageSize} onChange={(e) => setPageSize(Number(e.target.value))} aria-label="Students per page" className="border border-slate-200 rounded-full bg-white px-2.5 py-1.5 text-sm font-medium">
             <option value={10}>10</option>
             <option value={25}>25</option>
             <option value={50}>50</option>
             <option value={100}>100</option>
           </select>
         </div>
+      </div>
+      {/* Panel revisions #2 and #9: program sort + program/risk-band filters. */}
+      <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-slate-600">
+        <label htmlFor="program-filter" className="sr-only">Filter by academic program</label>
+        <select id="program-filter" value={program} onChange={(e) => setProgram(e.target.value)} className="border border-slate-200 rounded-full bg-white px-3 py-1.5 text-xs font-medium max-w-[16rem]" aria-label="Filter by academic program">
+          <option value="All programs">All programs ({programs.length})</option>
+          {programs.map((p) => <option key={p} value={p}>{p}</option>)}
+        </select>
+        <label htmlFor="risk-filter" className="sr-only">Filter by risk band</label>
+        <select id="risk-filter" value={risk} onChange={(e) => setRisk(e.target.value)} className="border border-slate-200 rounded-full bg-white px-3 py-1.5 text-xs font-medium" aria-label="Filter by risk band">
+          <option value="All risks">All risk bands</option>
+          <option value="Low">Low risk</option>
+          <option value="Medium">Medium risk</option>
+          <option value="High">High risk</option>
+        </select>
+        <label htmlFor="sort-filter" className="sr-only">Sort students by</label>
+        <select id="sort-filter" value={sort} onChange={(e) => setSort(e.target.value)} className="border border-slate-200 rounded-full bg-white px-3 py-1.5 text-xs font-medium" aria-label="Sort students by">
+          <option value="Original order">Sort: original order</option>
+          <option value="Student ID">Sort: Student ID</option>
+          <option value="Program A–Z">Sort: Program A–Z</option>
+          <option value="Program Z–A">Sort: Program Z–A</option>
+        </select>
+        {hasFilters && (
+          <button onClick={clearFilters} type="button" className="text-xs font-semibold text-slate-700 hover:text-slate-900 px-2.5 py-1.5 rounded-full bg-white border border-slate-200">
+            Clear filters
+          </button>
+        )}
+        {activeModels.length === 0 && <span className="text-slate-400">Run predictions to filter by risk band</span>}
       </div>
       <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
         <span className="inline-flex items-center gap-2">
@@ -227,7 +298,13 @@ export function ResultsTable({ rows, results, activeModels, allModels, selectedM
       <div className="mt-1 h-px bg-slate-100" />
 
       <div className="mt-5 space-y-2">
-        {pageGroups.map((group) => (
+        {pageGroups.length === 0 ? (
+          <p className="text-sm text-slate-500 italic rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-6 text-center">
+            No students match these filters.{' '}
+            {risk !== 'All risks' && activeModels.length === 0 ? 'Run predictions first to filter by risk band, or ' : ''}
+            <button onClick={clearFilters} type="button" className="not-italic font-semibold text-slate-700 underline underline-offset-2 hover:text-slate-900">clear filters</button>.
+          </p>
+        ) : pageGroups.map((group) => (
           <StudentGroup
             key={group.displayId}
             group={group}
@@ -277,7 +354,11 @@ export function ResultsTable({ rows, results, activeModels, allModels, selectedM
       {/* pagination */}
       <div className="mt-4 flex flex-col sm:flex-row items-center justify-between gap-3 screen-only">
         <p className="text-xs text-slate-600">
-          Showing <span className="font-semibold text-slate-900">{start + 1}–{end}</span> of <span className="font-semibold text-slate-900">{totalGroups}</span> student{totalGroups !== 1 ? 's' : ''}
+          {totalGroups === 0 ? (
+            <>Showing <span className="font-semibold text-slate-900">0</span> students</>
+          ) : (
+            <>Showing <span className="font-semibold text-slate-900">{start + 1}–{end}</span> of <span className="font-semibold text-slate-900">{totalGroups}</span> student{totalGroups !== 1 ? 's' : ''}</>
+          )}
         </p>
         <div className="flex items-center gap-1">
           <button onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={safePage === 1} className="px-3 py-1.5 rounded-full border border-slate-200 bg-white text-sm font-medium disabled:opacity-40 hover:bg-slate-50">‹ Prev</button>
@@ -306,7 +387,23 @@ export function ResultsTable({ rows, results, activeModels, allModels, selectedM
                 <div className="rounded-lg bg-white border border-slate-200 p-3"><dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">Program</dt><dd className="mt-1 font-medium text-slate-900">{row.program || <span className="text-slate-400 text-xs">missing → in-graph fill</span>}</dd></div>
                 <div className="rounded-lg bg-white border border-slate-200 p-3"><dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">Enrollment</dt><dd className="mt-1 font-medium text-slate-900">{row.enrollHist || <span className="text-slate-400 text-xs">missing</span>}</dd></div>
                 <div className="rounded-lg bg-white border border-slate-200 p-3"><dt className="text-xs font-semibold uppercase tracking-wide text-slate-500">Previous standing</dt><dd className="mt-1 font-medium text-slate-900">{row.prevStanding || <span className="text-slate-400 text-xs">missing</span>}</dd></div>
+                <div className="rounded-lg bg-white border border-slate-200 p-3 sm:col-span-2">
+                  <dt className="text-xs font-semibold uppercase tracking-wide text-slate-500" title="Business subject grade parsed from Final Grades">Business grade (BUSP)</dt>
+                  <dd className="mt-1 font-medium text-slate-900">{Number.isFinite(row.businessGrade) ? row.businessGrade : <span className="text-slate-400 text-xs">no BUSP grade in this record</span>}</dd>
+                </div>
               </dl>
+              {row.subjectGrades?.length > 0 && (
+                <div className="rounded-lg bg-white border border-slate-200 p-4">
+                  <p className="text-xs font-bold uppercase tracking-wide text-slate-600">Subject grades (parsed from Final Grades)</p>
+                  <div className="mt-2 flex flex-wrap gap-1.5">
+                    {row.subjectGrades.map((s, i) => (
+                      <span key={i} className={`inline-flex items-center gap-1 rounded-full border px-2 py-1 text-xs ${/^BUSP$/i.test(s.code) ? 'bg-indigo-50 border-indigo-200 text-indigo-900 font-bold' : 'bg-slate-50 border-slate-200 text-slate-700'}`}>
+                        <span className="font-mono">{s.code}</span><span className="tabular-nums">: {s.grade}</span>
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
               <div className="mt-4 rounded-xl bg-white border border-slate-200 p-4">
                 <p className="text-xs font-bold uppercase tracking-wide text-slate-600">Model outputs · class 1 = at-risk</p>
                 <ul className="mt-2 space-y-2">

@@ -11,8 +11,6 @@ export function Controls({
   rowCount,
   onShowActivity,
   activityCount,
-  rowLimit,
-  onRowLimitChange,
 }) {
   return (
     <section className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-7 shadow-sm">
@@ -63,7 +61,7 @@ export function Controls({
             </div>
             <div className="min-w-0">
               <h3 className="text-sm font-bold tracking-tight text-slate-900">Dataset</h3>
-              <p className="mt-1 text-[0.88rem] leading-relaxed text-slate-600">Upload a CSV — we map columns automatically. ID/status columns are ignored (Student ID stays as label).</p>
+              <p className="mt-1 text-[0.88rem] leading-relaxed text-slate-600">Upload a CSV — we map columns automatically. The full dataset is scored (no row limit); Student ID is kept exactly as the six-digit identifier and status columns are ignored by the models.</p>
             </div>
           </div>
 
@@ -77,19 +75,6 @@ export function Controls({
                 </div>
               </div>
               <div className="flex flex-wrap items-center gap-2">
-                <div className="flex items-center gap-1.5 text-xs">
-                  <label className="font-medium text-slate-600 whitespace-nowrap">Row limit</label>
-                  <input
-                    type="number"
-                    min="0"
-                    step="1000"
-                    value={rowLimit}
-                    onChange={(e) => { const v = parseInt(e.target.value, 10); onRowLimitChange(isFinite(v) && v >= 0 ? v : 0) }}
-                    disabled={isRunning}
-                    className="w-20 border border-slate-200 rounded-lg bg-white px-2 py-1.5 text-xs font-mono text-center focus:outline-none focus:ring-2 focus:ring-slate-300 disabled:opacity-50"
-                  />
-                  <span className="text-slate-500 whitespace-nowrap">{rowLimit === 0 ? 'no limit' : ''}</span>
-                </div>
                 <label className={`relative inline-flex items-center justify-center gap-2 font-semibold text-sm px-4 py-2.5 rounded-xl shadow transition ${isRunning ? 'bg-slate-400 text-white cursor-not-allowed' : 'bg-slate-900 hover:bg-black text-white cursor-pointer'}`}>
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M17 8l-5-5-5-5"/><path d="M12 3v12"/></svg>
                   Import CSV<input ref={fileInputRef} onChange={onFileChange} type="file" accept=".csv,text/csv" disabled={isRunning} hidden aria-label="Import CSV file" className="absolute inset-0 opacity-0 cursor-pointer" />

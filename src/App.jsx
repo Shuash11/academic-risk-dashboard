@@ -44,7 +44,6 @@ export default function App() {
   const [isImporting, setIsImporting] = useState(false)
   const [importProgress, setImportProgress] = useState(null)
   const [showActivityModal, setShowActivityModal] = useState(false)
-  const [rowLimit, setRowLimit] = useState(AppConfig.maxRows)
   const fileRef = useRef(null)
   const runnerRef = useRef(null)
   const hasInit = useRef(false)
@@ -141,17 +140,22 @@ export default function App() {
     setImportProgress({ current: 3, total: 3, phase: 'Converting rows…', detail: 'Processing ' + parsed.records.length.toLocaleString() + ' records' })
     await new Promise((r) => setTimeout(r, 40))
 
+    // Full dataset is imported — no row cap (panel revision #1).
     let converted = FeatureMapper.toModelRows(parsed.headers, parsed.records, mapping)
-    if (rowLimit > 0 && converted.rows.length > rowLimit) {
-      warn('CSV has ' + converted.rows.length + ' rows; truncated to ' + rowLimit + '.')
-      converted.rows = converted.rows.slice(0, rowLimit)
-    }
     let mn = 0, mc = 0
     converted.rows.forEach((r) => {
       ;[r.gwa, r.failed, r.dropped, r.units, r.year, r.nSubjects, r.meanGrade, r.nFailedGrades].forEach((v) => { if (!(typeof v === 'number' && isFinite(v))) mn++ })
       ;[r.program, r.enrollHist, r.prevStanding].forEach((v) => { if (!v) mc++ })
     })
     converted = { ...converted, missingNumeric: mn, missingCat: mc, badNumeric: 0 }
+
+    // Panel revision #8: IDs are kept as exact strings; flag non-six-digit ones
+    // so the dataset can be re-exported with leading zeros preserved as text.
+    const invalidIdRows = converted.rows.filter((r) => !/^\d{6}$/.test(r.displayId))
+    const distinctShortIds = new Set(invalidIdRows.map((r) => r.displayId))
+    if (distinctShortIds.size > 0) {
+      warn(distinctShortIds.size + ' distinct student ID(s) across ' + invalidIdRows.length + ' row(s) are not six digits. IDs are kept exactly as imported — re-export the dataset with Student ID stored as text (e.g. 241635, with leading zeros) to use official six-digit identifiers.')
+    }
 
     setRows(converted.rows)
     setResults({})
@@ -250,7 +254,7 @@ export default function App() {
       {activeTab === 'dashboard' && (
         <main id="main" tabIndex={-1} className="max-w-[1200px] mx-auto px-4 sm:px-6 py-6 sm:py-8">
           <div className="flex flex-col gap-6">
-            <Controls selectedModel={selectedModel} onModelChange={setSelectedModel} onFileChange={handleFile} onClear={clearAll} onRun={run} isRunning={isRunning} runProgress={runProgress} fileInputRef={fileRef} uploadedFile={uploadedFile} rowCount={rows.length} onShowActivity={() => setShowActivityModal(true)} activityCount={status.length} rowLimit={rowLimit} onRowLimitChange={setRowLimit} />
+            <Controls selectedModel={selectedModel} onModelChange={setSelectedModel} onFileChange={handleFile} onClear={clearAll} onRun={run} isRunning={isRunning} runProgress={runProgress} fileInputRef={fileRef} uploadedFile={uploadedFile} rowCount={rows.length} onShowActivity={() => setShowActivityModal(true)} activityCount={status.length} />
             <Summary summary={summary} />
             <Charts results={results} chartModel={chartModel} />
             <ResultsTable rows={rows} results={results} activeModels={activeModels} allModels={allModels} selectedModelId={selectedModel} selectedRow={selectedRow} onSelectRow={setSelectedRow} />
@@ -260,7 +264,7 @@ export default function App() {
       )}
       {activeTab === 'performance' && <Performance />}
       {activeTab === 'about' && <About />}
-      {activeTab === 'compare' && <Compare />}
+      {activeTab === 'compare' && <Compare rows={rows} results={results} activeModels={activeModels} />}
       {activeTab === 'profile' && <AcademicProfile rows={rows} />}
       {activeTab === 'evaluation' && <ModelEvaluation />}
       {activeTab === 'predictors' && <FeatureImportance />}

@@ -188,6 +188,7 @@ export function AcademicProfile({ rows }) {
     return {
       totalRows: rows.length,
       gwaStats, failedStats, droppedStats, unitsStats, yearStats,
+      buspStats: makeNumericStats(rows, 'businessGrade'),
       programBreakdown, standingBreakdown, enrollBreakdown,
       gwaBins, failedDropCount, failedDropRate: rows.length ? failedDropCount / rows.length : 0,
     }
@@ -209,6 +210,7 @@ export function AcademicProfile({ rows }) {
     { label: 'Dropped Courses', s: stats.droppedStats },
     { label: 'Total Units', s: stats.unitsStats },
     { label: 'Year Level', s: stats.yearStats },
+    { label: 'Business Grade (BUSP)', s: stats.buspStats },
   ].filter((r) => r.s)
 
   return (
@@ -228,6 +230,11 @@ export function AcademicProfile({ rows }) {
       <p className="mt-3 text-xs text-slate-500">
         Failed/Drop counts describe the current semester's records — rows with at least one failed or dropped course. Descriptive context only, not the model's t+1 target.
       </p>
+      {stats.buspStats && (
+        <div className="mt-3 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-xs text-indigo-900">
+          <strong>Business grade information (BUSP):</strong> {stats.buspStats.count.toLocaleString()} records carry a BUSP grade · mean {fmt(stats.buspStats.mean)} · range {fmt(stats.buspStats.min)}–{fmt(stats.buspStats.max)}. Parsed from the Final Grades text for inspection only — not an input to the models.
+        </div>
+      )}
 
       <div className="mt-6 rounded-2xl bg-white border border-slate-200 overflow-hidden">
         <div className="px-6 py-4 bg-slate-900 text-white">

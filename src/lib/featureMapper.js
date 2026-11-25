@@ -132,6 +132,8 @@ export const FeatureMapper = {
         if (v === '') missingCat++
       })
       const idCell = mapping.displayId !== undefined && mapping.displayId < rec.length ? String(rec[mapping.displayId]).trim() : ''
+      // Panel revision #7: retain the business (BUSP) subject grade for display.
+      const business = (grades.subjects || []).find((s) => /^BUSP$/i.test(s.code))
       return {
         index: r,
         displayId: idCell || 'Row ' + (r + 1),
@@ -147,6 +149,8 @@ export const FeatureMapper = {
         program,
         enrollHist,
         prevStanding,
+        subjectGrades: grades.subjects || [],
+        businessGrade: business ? business.grade : NaN,
       }
     })
     return { rows, missingNumeric, missingCat, badNumeric, gradeSkipped }

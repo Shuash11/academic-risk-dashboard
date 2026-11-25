@@ -1,4 +1,6 @@
+import { useState } from 'react'
 import parityData from '../../models/onnx_parity.json'
+import { RiskBands } from '../lib/riskBands.js'
 const rows = parityData?.models || {}
 
 // Model sizes measured from public/models/*.onnx (Phase 3): DT 43,458 B,
@@ -10,7 +12,88 @@ const META = [
   { id: 'naive_bayes', label: 'Naive Bayes', size: '6 KB', type: 'Probabilistic' },
 ]
 
-export function Compare() {
+// Panel revision #10: compare dataset outputs for a chosen range of rows.
+// Uses the live imported dataset + run results (the parity JSON only stores
+// six sample predictions), so the range can cover the whole dataset.
+function DatasetRowComparison({ datasetRows, results, activeModels }) {
+  const [start, setStart] = useState(1)
+  const [count, setCount] = useState(10)
+
+  const runModels = activeModels.length
+    ? activeModels
+    : META.filter((m) => results[m.id])
+  const hasResults = datasetRows.length > 0 && runModels.some((m) => results[m.id])
+  const safeStart = Math.floor(Math.min(Math.max(1, start), Math.max(1, datasetRows.length)))
+  const safeCount = Math.floor(Math.min(Math.max(1, count), Math.max(1, datasetRows.length - safeStart + 1)))
+  const slice = datasetRows.slice(safeStart - 1, safeStart - 1 + safeCount)
+  const goFirst = () => setStart(1)
+  const goMiddle = () => setStart(Math.max(1, Math.floor((datasetRows.length - safeCount) / 2) + 1))
+  const goLast = () => setStart(Math.max(1, datasetRows.length - safeCount + 1))
+
+  return (
+    <section className="mt-8 rounded-2xl bg-white border border-slate-200 p-6">
+      <h2 className="text-lg font-bold tracking-tight text-slate-900">Dataset row comparison</h2>
+      <p className="mt-1 text-sm text-slate-600">
+        Choose a range of imported rows to see every model's label, probability and band side by side. This only limits what is displayed — all rows are still scored.
+      </p>
+
+      {datasetRows.length === 0 ? (
+        <p className="mt-4 text-sm text-slate-500 italic rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-6 text-center">Import a CSV on the Dashboard tab to compare dataset rows.</p>
+      ) : !hasResults ? (
+        <p className="mt-4 text-sm text-slate-500 italic rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-6 text-center">Run predictions on the Dashboard to compare model outputs row by row.</p>
+      ) : (
+        <>
+          <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-slate-600">
+            <label htmlFor="range-start" className="font-semibold">Start row</label>
+            <input id="range-start" type="number" min="1" step="1" max={datasetRows.length} value={start} onChange={(e) => setStart(Math.max(1, Math.floor(Number(e.target.value) || 1)))} className="w-20 rounded-lg border border-slate-200 px-2 py-1.5 text-center tabular-nums" />
+            <label htmlFor="range-count" className="font-semibold">Rows</label>
+            <input id="range-count" type="number" min="1" step="1" max={datasetRows.length} value={count} onChange={(e) => setCount(Math.max(1, Math.floor(Number(e.target.value) || 1)))} className="w-20 rounded-lg border border-slate-200 px-2 py-1.5 text-center tabular-nums" />
+            <span className="text-slate-500">of {datasetRows.length.toLocaleString()} rows</span>
+            <span className="mx-1 h-4 w-px bg-slate-200" />
+            {[['First 10', goFirst], ['Middle', goMiddle], ['Last', goLast]].map(([label, fn]) => (
+              <button key={label} onClick={fn} type="button" className="rounded-full border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50">{label}</button>
+            ))}
+          </div>
+          <div className="mt-3 overflow-x-auto rounded-xl border border-slate-200">
+            <table className="w-full text-sm">
+              <thead className="bg-slate-900 text-white text-xs">
+                <tr className="text-left">
+                  <th className="py-2 px-3 font-semibold">#</th>
+                  <th className="py-2 px-3 font-semibold">Student ID</th>
+                  <th className="py-2 px-3 font-semibold">Program</th>
+                  {runModels.map((m) => <th key={m.id} className="py-2 px-3 font-semibold">{m.label}</th>)}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {slice.map((row, i) => {
+                  const abs = safeStart - 1 + i
+                  return (
+                    <tr key={abs} className="hover:bg-slate-50">
+                      <td className="py-2 px-3 tabular-nums text-slate-500">{abs + 1}</td>
+                      <td className="py-2 px-3 font-medium text-slate-900">{row.displayId}</td>
+                      <td className="py-2 px-3 text-xs text-slate-700">{row.program || '—'}</td>
+                      {runModels.map((m) => {
+                        const r = results[m.id]?.[abs]
+                        return (
+                          <td key={m.id} className="py-2 px-3 tabular-nums">
+                            {r ? <span className="whitespace-nowrap">{r.label} · {RiskBands.fmtProba(r.proba)} <span className={`inline-flex rounded-full border px-1.5 py-0.5 text-[0.65rem] font-bold ${r.band.css === 'band-high' ? 'bg-red-50 text-red-800 border-red-200' : r.band.css === 'band-medium' ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-emerald-50 text-emerald-800 border-emerald-200'}`}>{r.band.name}</span></span> : <span className="text-slate-400">not run</span>}
+                          </td>
+                        )
+                      })}
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+          <p className="mt-2 text-xs text-slate-500">Showing rows {safeStart}–{safeStart + slice.length - 1}. Probabilities are local ONNX outputs; bands are presentation cutoffs, not validated risk thresholds.</p>
+        </>
+      )}
+    </section>
+  )
+}
+
+export function Compare({ rows: datasetRows = [], results = {}, activeModels = [] }) {
   return (
     <div className="max-w-[1200px] mx-auto px-4 sm:px-6 py-8 sm:py-10">
       <div className="max-w-[72ch]">
@@ -74,6 +157,8 @@ export function Compare() {
           </p>
         </div>
       </div>
+
+      <DatasetRowComparison datasetRows={datasetRows} results={results} activeModels={activeModels} />
 
       <div className="mt-6 grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="rounded-2xl bg-white border border-slate-200 p-6">

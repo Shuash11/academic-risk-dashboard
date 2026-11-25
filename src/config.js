@@ -38,6 +38,6 @@ export const AppConfig = {
     numericMedian: { gwa: 1.759, failed: 0, dropped: 0, units: 25, year: 2, nSubjects: 9, meanGrade: 1.7333333333333334, nFailedGrades: 0 },
     categoricalMode: { program: 'BS CRIM', enrollHist: 'Enrollment #1', prevStanding: 'Good Standing' },
   },
-  maxRows: 5000,
+  // No row cap: the full imported dataset is scored (panel revision #1).
   reportTitle: 'Academic Risk Report',
 }

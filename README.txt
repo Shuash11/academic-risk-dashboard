@@ -75,10 +75,28 @@ CSV import ............. Real-schema headers accepted (case-insensitive):
                                               1.0-5.0 scale).
                          Unparseable grade tokens are skipped and counted.
                          Display-only (never fed to models):
-                           Student ID (kept as display label only),
+                           Student ID (kept as exact six-digit label),
                            Academic Year, Semester, any outcome/status/label
                            columns.
-                         Missing: numerics -> NaN (median-imputed in-graph),
+                                                   Panel revisions (defense 2026-11-04): the entire CSV
+                            is imported and scored (no 5,000-row cap); Student
+                            IDs are preserved as six-digit text (e.g. 241635)
+                            and imports warn when an ID is not six digits --
+                            re-export the source CSV with the Student ID column
+                            formatted as Text so leading zeros survive Excel
+                            (189 IDs in the training CSV are currently short,
+                            e.g. 232 for 000232). BUSP (business) grades are
+                            parsed from Final Grades and shown in the row
+                            drilldown and Academic Profile -- display-only, not
+                            model inputs (the 11-input contract is fixed).
+                            The evaluation page shows every indicator, its
+                            formula and a worked calculation; the summary
+                            explains why a Medium band is not an at-risk
+                            classification. All displayed 2024-2025 values were
+                            audited against model_metrics.json and match; older
+                            figures remain marked pre-retraining.
+                            The Comparison tab offers a start-row/range control to compare imported dataset rows across all models.
+Missing: numerics -> NaN (median-imputed in-graph),
                            categoricals -> "" (most-frequent fill in-graph).
                          Counts of missing/bad cells and skipped grade
                          tokens are reported.
