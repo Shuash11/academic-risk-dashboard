@@ -134,3 +134,56 @@ Post-correction `npm run build` passed (`✓ built in 8.52s`); no stale cap refe
 ## 11. Completion
 
 All 10 defense revisions implemented and verified to the available extent. No commit or push was authorized by the user. Repository visibility changed to **private** on explicit user request (2026-11-25). Note: GitHub Pages hosting for a private repository may require a paid plan — the Pages workflow remains in place but public site availability should be checked.
+
+Subsequent release events (all user-authorized): commit `2b9c0d5` pushed to `main`; senior dev's performance PR merged on top (commits `1a3f56e`, `189c9bf`), pulled via fast-forward; build re-verified (`✓ built in 11.10s`). A separate private repo `Shuash11/academic_risk_models` was created for the provisional `.pkl` export.
+
+---
+
+# Feature B — Per-row model computation explanation
+
+**Requested by user/senior dev (2026-11-27):** In the prediction results table, when the user clicks a row, the existing drilldown must show **how each of the 4 models computed that specific row's answer** — real numbers only, no placeholders.
+
+## B.1 Confirmed requirements and decisions
+
+- Location: **existing row drilldown** in `ResultsTable.jsx` (click a student/enrollment row).
+- Content: one section per model — LR weighted-sum contributions, NB log-likelihood contributions, DT decision path, RF **3 real sampled trees** + authoritative ONNX probability.
+- **Real computed numbers only** from the deployed model parameters; no illustrative placeholders.
+- Parameter source: extract directly from the `.onnx` graphs via Python `onnx` (installed: onnx 1.22.0, Python 3.12.4). **No retraining, no ONNX contract change, no new npm dependency** (AGENTS.md hard rules).
+- RF full tree export measured at 63.3 MB raw / 12.1 MB gzip (1,495,884 nodes) → user chose 3 sampled trees instead.
+- ONNX output remains authoritative; reconstruction may differ slightly due to float32 rounding (RF documented ~0.06 tolerance).
+
+## B.2 Evidence from ONNX graphs
+
+- Preprocessing: `Imputer` medians [1.759, 0, 0, 25, 2, 9, 1.7333, 0]; `Scaler` offset [1.87299, 0.17129, 0.06046, 21.53785, 2.08151, 7.59588, 1.85123, 0.15554] and scale [1.9248, 1.53862, 2.31041, 0.11611, 0.93608, 0.32705, 1.96058, 1.64811]; categorical vocabularies 20/12/4; empty string → most-frequent fill.
+- LR: `LinearClassifier` with 88 coefficients (2×44) + 2 intercepts.
+- NB: initializers `theta` [1,2,44], `sigma` [1,2,44], `jointi` [1,2] (log priors), `sigma_sum_log` [1,2]; node math `sigma_sum_log − 0.5·Σ((x−θ)²/σ) + prior`, softmax for probabilities.
+- DT: 1,015 nodes / 508 leaves in `TreeEnsembleClassifier`; RF: ~1.5M nodes, sample tree ids 0–2.
+
+## B.3 Work packages (Lead implements directly — tightly coupled to existing drilldown and requires numeric verification)
+
+| WP | Outcome | Files | Check |
+|----|---------|-------|-------|
+| B1 | Export real model parameters from ONNX to a compact JSON bundle | `training/export_explain.py` (new), `public/data/model_explain.json` (generated) | Python run succeeds; bundle contains all params; sizes reasonable |
+| B2 | Pure JS computation of preprocessed vector + 4 explanations with float32 semantics | `src/lib/modelExplain.js` (new) | Node parity test vs ONNX runtime outputs on real rows |
+| B3 | Lazy-loaded "How the models computed this row" section in drilldown with loading/error/empty states | `ResultsTable.jsx` | Build passes; empty/error states handled; responsive + accessible |
+| B4 | Final verification + disclosure | `npm run build`, Node parity script, `Plan.md` | Actual results recorded |
+
+## B.4 Verification plan
+
+- Python: run extractor; use `onnxruntime` on real CSV rows to get reference label/probabilities; write a small parity fixture.
+- Node: load bundle + fixture, recompute LR/NB/DT probabilities in JS, compare numerically (document max diff; RF sampled trees not expected to match ensemble output exactly).
+- `npm run build` after B2 and B3; visual verification limitation disclosed (no browser tool).
+
+## B.5 Progress and actual results
+
+- [x] B1 — `training/export_explain.py` written and run; generated `public/data/model_explain.json` (~5 MB; DT 1,015 nodes, RF 3 trees / 24,011 nodes, LR 88 coefficients, NB 88 theta/sigma values). Full float32 precision preserved after fixing an 8-decimal rounding bug that corrupted tiny NB variances.
+- [x] B2 — `src/lib/modelExplain.js` written; pure functions verified against ONNX on 5 real CSV rows:
+  - LR max |ΔP| = 5.1e-8; NB max |ΔP| = 5.4e-7; DT exact (0). All labels match.
+  - RF sampled-tree mean differs (expected: 3 of 200 trees); each tree's probability is real (`stored leaf weight × 200`, verified against full-forest convention).
+  - Key ONNX semantics confirmed from graph intermediates: Scaler = `(x − offset) × scale`, binary LR = `sigmoid(z₁)`, tree leaf weight = positive-class probability / tree count.
+- [x] B3 — `src/components/RowExplanation.jsx` added to the existing ResultsTable drilldown; lazy cached fetch, loading/error states, 4 model cards with real contributions/paths, computed vs ONNX probability and difference; RF sample disclosure.
+- [x] B4 — `npm run build` passed (`✓ built in 8.53s`).
+- [ ] Independent diff review — session `ses_de6c16224ffeKLz85D7Jx9FUgD` (Running).
+- [ ] Final completion report.
+
+**Unverified:** no browser/screenshot tool available — rendered layout and interaction not visually confirmed (disclosed). RF sample trees are tree ids 0–2, which may vote differently from the full ensemble; UI says so explicitly.

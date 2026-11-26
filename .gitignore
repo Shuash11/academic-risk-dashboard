@@ -33,3 +33,7 @@ node_modules/
 dist/
 coverage/
 .nyc_output/
+
+# Python generated artifacts
+__pycache__/
+*.py[cod]

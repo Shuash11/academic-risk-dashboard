@@ -1,6 +1,7 @@
 import { useEffect, useState, useMemo } from 'react'
 import { RiskBands } from '../lib/riskBands.js'
 import { SignalNotes } from '../lib/signalNotes.js'
+import { RowExplanation } from './RowExplanation.jsx'
 
 function BandPill({ band }) {
   const map = {
@@ -411,6 +412,8 @@ export function ResultsTable({ rows, results, activeModels, allModels, selectedM
                   {perModels.map((m) => { const r = results[m.id] ? results[m.id][selectedRow] : null; return <li key={m.id} className="flex items-center justify-between gap-3 text-sm border border-slate-100 rounded-lg px-3 py-2 bg-slate-50"><span className="font-medium text-slate-800">{m.label}</span>{r ? <span className="flex items-center gap-2 tabular-nums">label <strong>{r.label}</strong> · {RiskBands.fmtProba(r.proba)} <BandPill band={r.band} /></span> : <span className="text-slate-500 text-xs">not run</span>}</li> })}
                 </ul>
               </div>
+              <RowExplanation row={row} results={results} models={allModels} selectedIndex={selectedRow} />
+
               <div className="mt-4 rounded-xl bg-amber-50 border border-amber-200 p-4">
                 <p className="text-sm font-bold text-amber-900">Signals — association only, not model explanations</p>
                 <ul className="mt-2 list-disc ml-5 space-y-1 text-sm text-amber-900">
