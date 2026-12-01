@@ -11,4 +11,12 @@ export const RiskBands = {
   fmtProba(p) {
     return (Math.round(p * 10000) / 10000).toFixed(4)
   },
+  // Human-readable cutoff that turned a probability into a band.
+  bandRule(p) {
+    const band = RiskBands.bandOf(p)
+    const [low, medium] = AppConfig.bands
+    if (band.name === 'Low') return `${RiskBands.fmtProba(p)} ≤ ${low.max} → Low`
+    if (band.name === 'Medium') return `${medium.min} ≤ ${RiskBands.fmtProba(p)} ≤ ${medium.max} → Medium`
+    return `${RiskBands.fmtProba(p)} ≥ ${AppConfig.bands[2].min} → High`
+  },
 }

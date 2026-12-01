@@ -1,15 +1,30 @@
 import { useEffect, useState } from 'react'
 import { explainRow } from '../lib/modelExplain.js'
+import { RiskBands } from '../lib/riskBands.js'
 
 // Fetched lazily on first row click; the bundle is cached for later rows.
 let bundlePromise = null
-function getBundle() {
+export function getExplainBundle() {
   if (!bundlePromise) {
     bundlePromise = fetch('./data/model_explain.json')
       .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json() })
       .catch((err) => { bundlePromise = null; throw err })
   }
   return bundlePromise
+}
+
+export function useExplainBundle() {
+  const [bundle, setBundle] = useState(null)
+  const [error, setError] = useState(null)
+  const [loading, setLoading] = useState(true)
+  useEffect(() => {
+    let active = true
+    getExplainBundle()
+      .then((data) => { if (active) { setBundle(data); setLoading(false) } })
+      .catch((err) => { if (active) { setError(err.message); setLoading(false) } })
+    return () => { active = false }
+  }, [])
+  return { bundle, error, loading }
 }
 
 const fmt = (v, digits = 4) => (typeof v === 'number' && isFinite(v) ? v.toFixed(digits) : '—')
@@ -100,6 +115,11 @@ function ModelCard({ title, explanation, onnxResult }) {
       ) : (
         <p className="mt-1 text-[0.68rem] text-amber-700">This model was not run — no authoritative output to compare.</p>
       )}
+      {onnxResult && (
+        <p className="mt-1 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 font-mono text-[0.66rem] text-slate-700">
+          band: {RiskBands.bandRule(onnxResult.proba)}
+        </p>
+      )}
 
       <Formula text={explanation.formula} />
 
@@ -155,17 +175,7 @@ function ModelCard({ title, explanation, onnxResult }) {
 }
 
 export function RowExplanation({ row, results, models, selectedIndex }) {
-  const [bundle, setBundle] = useState(null)
-  const [error, setError] = useState(null)
-  const [loading, setLoading] = useState(true)
-
-  useEffect(() => {
-    let active = true
-    getBundle()
-      .then((data) => { if (active) { setBundle(data); setLoading(false) } })
-      .catch((err) => { if (active) { setError(err.message); setLoading(false) } })
-    return () => { active = false }
-  }, [])
+  const { bundle, error, loading } = useExplainBundle()
 
   return (
     <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4" aria-live="polite">
