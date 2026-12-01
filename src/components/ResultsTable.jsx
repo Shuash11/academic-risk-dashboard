@@ -55,11 +55,6 @@ function StudentGroup({ group, models, allModels, results, selectedRow, onSelect
       <button
         type="button"
         onClick={onToggle}
-        onMouseEnter={(e) => showHover(e, indices[0] ?? null)}
-        onMouseMove={(e) => showHover(e, indices[0] ?? null)}
-        onMouseLeave={() => setHover(null)}
-        onFocus={(e) => showHover(e, indices[0] ?? null)}
-        onBlur={() => setHover(null)}
         className="w-full flex items-center gap-3 px-4 py-3 text-left rounded-xl hover:bg-slate-50 transition"
       >
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className={`shrink-0 text-slate-400 transition-transform ${isExpanded ? 'rotate-90' : ''}`}><path d="M9 18l6-6-6-6"/></svg>
