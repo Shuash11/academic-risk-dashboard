@@ -19,11 +19,22 @@ function computation(ex) {
   return ''
 }
 
-export function RowHoverCard({ row, index, results, models, idLabel }) {
+export function RowHoverCard({ row, index, results, models, idLabel, position }) {
   const { bundle, error, loading } = useExplainBundle()
+  // Follow the cursor so the card appears right next to the hovered row even
+  // inside an expanded, horizontally scrollable table.
+  const width = Math.min(544, (typeof window !== 'undefined' ? window.innerWidth : 1200) - 16)
+  const vpW = typeof window !== 'undefined' ? window.innerWidth : 1200
+  const vpH = typeof window !== 'undefined' ? window.innerHeight : 900
+  const style = {
+    position: 'fixed',
+    left: Math.max(8, Math.min((position?.x || 0) + 14, vpW - width - 8)),
+    top: Math.max(8, Math.min((position?.y || 0) + 16, vpH - 380)),
+    width,
+  }
 
   return (
-    <div className="pointer-events-none absolute left-3 top-full z-40 mt-1 w-[34rem] max-w-[92vw] rounded-xl border border-slate-300 bg-white p-4 shadow-2xl">
+    <div style={style} className="pointer-events-none z-[60] rounded-xl border border-slate-300 bg-white p-4 shadow-2xl">
       <p className="text-xs font-bold text-slate-900">
         {idLabel} · row {index + 1} · how the 4 models computed it
       </p>

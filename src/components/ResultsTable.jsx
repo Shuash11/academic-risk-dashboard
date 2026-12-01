@@ -42,7 +42,11 @@ function bandSummaryFor(group, models, results) {
 
 function StudentGroup({ group, models, allModels, results, selectedRow, onSelectRow, isExpanded, onToggle }) {
   const { displayId, indices, rows: groupRows } = group
-  const [hoverIndex, setHoverIndex] = useState(null)
+  const [hover, setHover] = useState(null)
+  const showHover = (e, idx) => {
+    const rect = e.currentTarget.getBoundingClientRect()
+    setHover({ index: idx, x: e.clientX || rect.left, y: e.clientY || rect.bottom })
+  }
 
   const groupSummary = useMemo(() => bandSummaryFor(group, models, results), [group, models, results])
 
@@ -51,10 +55,11 @@ function StudentGroup({ group, models, allModels, results, selectedRow, onSelect
       <button
         type="button"
         onClick={onToggle}
-        onMouseEnter={() => setHoverIndex(indices[0] ?? null)}
-        onMouseLeave={() => setHoverIndex(null)}
-        onFocus={() => setHoverIndex(indices[0] ?? null)}
-        onBlur={() => setHoverIndex(null)}
+        onMouseEnter={(e) => showHover(e, indices[0] ?? null)}
+        onMouseMove={(e) => showHover(e, indices[0] ?? null)}
+        onMouseLeave={() => setHover(null)}
+        onFocus={(e) => showHover(e, indices[0] ?? null)}
+        onBlur={() => setHover(null)}
         className="w-full flex items-center gap-3 px-4 py-3 text-left rounded-xl hover:bg-slate-50 transition"
       >
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" className={`shrink-0 text-slate-400 transition-transform ${isExpanded ? 'rotate-90' : ''}`}><path d="M9 18l6-6-6-6"/></svg>
@@ -63,13 +68,14 @@ function StudentGroup({ group, models, allModels, results, selectedRow, onSelect
         <span className="ml-auto shrink-0"><BandPill band={groupSummary.worstBand} /></span>
       </button>
 
-      {hoverIndex != null && groupRows[indices.indexOf(hoverIndex)] && (
+      {hover && hover.index != null && groupRows[indices.indexOf(hover.index)] && (
         <RowHoverCard
-          row={groupRows[indices.indexOf(hoverIndex)]}
-          index={hoverIndex}
+          row={groupRows[indices.indexOf(hover.index)]}
+          index={hover.index}
           results={results}
           models={allModels}
           idLabel={displayId}
+          position={{ x: hover.x, y: hover.y }}
         />
       )}
 
@@ -100,7 +106,7 @@ function StudentGroup({ group, models, allModels, results, selectedRow, onSelect
                 const absIdx = indices[localIdx]
                 const sel = selectedRow === absIdx ? 'bg-slate-900/[0.04] ring-1 ring-inset ring-slate-900' : ''
                 return (
-                  <tr key={absIdx} onClick={() => onSelectRow(absIdx)} onMouseEnter={() => setHoverIndex(absIdx)} onMouseLeave={() => setHoverIndex(null)} className={`cursor-pointer hover:bg-slate-50 transition ${sel}`}>
+                  <tr key={absIdx} onClick={() => onSelectRow(absIdx)} onMouseEnter={(e) => showHover(e, absIdx)} onMouseMove={(e) => showHover(e, absIdx)} onMouseLeave={() => setHover(null)} className={`cursor-pointer hover:bg-slate-50 transition ${sel}`}>
                     <td className="py-2.5 px-4 tabular-nums text-slate-600 text-right">{localIdx + 1}</td>
                     {models.length === 1 ? (results[models[0].id] ? <>
                       <td className="py-2.5 px-4 text-right tabular-nums font-medium">{results[models[0].id][absIdx].label}</td>
