@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom'
 import { AppConfig } from './config.js'
 import { CsvParser } from './lib/csvParser.js'
 import { FeatureMapper } from './lib/featureMapper.js'
+import { CollegeDataGuard } from './lib/collegeDataGuard.js'
 import { RiskBands } from './lib/riskBands.js'
 import { ReportExporter } from './lib/reportExporter.js'
 import { OnnxRunner } from './lib/onnxRunner.js'
@@ -47,6 +48,7 @@ export default function App() {
   const [showActivityModal, setShowActivityModal] = useState(false)
   const [batchSize, setBatchSize] = useState(AppConfig.defaultBatchSize)
   const [isPrinting, setIsPrinting] = useState(false)
+  const [dataAudit, setDataAudit] = useState(null)
   const fileRef = useRef(null)
   const runnerRef = useRef(null)
   const hasInit = useRef(false)
@@ -109,6 +111,7 @@ export default function App() {
     setSelectedRow(-1)
     setActiveModels([])
     setUploadedFile(null)
+    setDataAudit(null)
     setStatus([])
     if (fileRef.current) fileRef.current.value = ''
   }
@@ -158,13 +161,27 @@ export default function App() {
     await new Promise((r) => setTimeout(r, 40))
 
     // Full dataset is imported — no row cap (panel revision #1).
-    let converted = FeatureMapper.toModelRows(parsed.headers, parsed.records, mapping)
+    // College-data constraint: senior-high (GRADE <n>) records never reach the models.
+    const rawConverted = FeatureMapper.toModelRows(parsed.headers, parsed.records, mapping)
+    const guard = CollegeDataGuard.partition(rawConverted.rows)
+    if (guard.accepted.length === 0) {
+      setIsImporting(false)
+      setImportProgress(null)
+      error('No college records found in <code>' + name + '</code>. ' + guard.excluded.length + ' non-college row(s) (e.g. GRADE 11 / GRADE 12) were excluded — import a college dataset.')
+      return
+    }
+    if (guard.excluded.length > 0) {
+      warn(guard.excluded.length + ' non-college row(s) (' + guard.summary.excluded_programs.join(', ') + ') excluded before inference — the models only accept college programs.')
+    }
+    if (guard.unrecognizedPrograms.length > 0) {
+      warn('Unrecognized program value(s) [' + guard.unrecognizedPrograms.join(', ') + '] were kept but are encoded as an all-zero one-hot slice by the models.')
+    }
     let mn = 0, mc = 0
-    converted.rows.forEach((r) => {
+    guard.accepted.forEach((r) => {
       ;[r.gwa, r.failed, r.dropped, r.units, r.year, r.nSubjects, r.meanGrade, r.nFailedGrades].forEach((v) => { if (!(typeof v === 'number' && isFinite(v))) mn++ })
       ;[r.program, r.enrollHist, r.prevStanding].forEach((v) => { if (!v) mc++ })
     })
-    converted = { ...converted, missingNumeric: mn, missingCat: mc, badNumeric: 0 }
+    const converted = { ...rawConverted, rows: guard.accepted, missingNumeric: mn, missingCat: mc, badNumeric: 0 }
 
     // Panel revision #8: IDs are kept as exact strings; flag non-six-digit ones
     // so the dataset can be re-exported with leading zeros preserved as text.
@@ -175,13 +192,15 @@ export default function App() {
     }
 
     setRows(converted.rows)
+    setDataAudit(guard.summary)
     setResults({})
     setSummary(null)
     setSelectedRow(-1)
     setActiveModels([])
-    setUploadedFile({ name, count: converted.rows.length, isSample: false })
+    setUploadedFile({ name, count: converted.rows.length, excluded: guard.excluded.length, isSample: false })
     const gradeNote = converted.gradeSkipped > 0 ? ' Unparsed grade tokens skipped: ' + converted.gradeSkipped + '.' : ''
-    info('Imported <strong>' + converted.rows.length + ' row(s)</strong> from <code>' + name + '</code>. Mapped ' + (FeatureMapper.FEATURES.length - missing.length) + '/' + FeatureMapper.FEATURES.length + ' features. Missing numeric cells: ' + converted.missingNumeric + ' (will use median imputation); missing categorical cells: ' + converted.missingCat + ' (will use most-frequent fill).' + gradeNote + ' Press Run.')
+    const excludeNote = guard.excluded.length > 0 ? ' ' + guard.excluded.length + ' non-college row(s) excluded.' : ''
+    info('Imported <strong>' + converted.rows.length + ' college row(s)</strong> from <code>' + name + '</code>. Mapped ' + (FeatureMapper.FEATURES.length - missing.length) + '/' + FeatureMapper.FEATURES.length + ' features. Missing numeric cells: ' + converted.missingNumeric + ' (will use median imputation); missing categorical cells: ' + converted.missingCat + ' (will use most-frequent fill).' + gradeNote + excludeNote + ' Press Run.')
     setActiveTab('dashboard')
 
     setIsImporting(false)
@@ -262,7 +281,7 @@ export default function App() {
   }
   const exportJson = () => {
     if (!rows.length || !activeModels.length || !summary) { error('Nothing to export — run predictions first.'); return }
-    ReportExporter.download('report_' + stamp() + '.json', ReportExporter.buildJson({ rows, results, activeModels, summary }), 'application/json')
+    ReportExporter.download('report_' + stamp() + '.json', ReportExporter.buildJson({ rows, results, activeModels, summary, dataAudit }), 'application/json')
     info('Downloaded report JSON.')
   }
 

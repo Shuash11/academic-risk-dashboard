@@ -96,6 +96,12 @@ CSV import ............. Real-schema headers accepted (case-insensitive):
                             audited against model_metrics.json and match; older
                             figures remain marked pre-retraining.
                             The Comparison tab offers a start-row/range control to compare imported dataset rows across all models.
+                            College-only constraint: rows whose program matches
+                            GRADE <n> (e.g. GRADE 11 / GRADE 12) are excluded at
+                            import before inference; counts and reasons appear in
+                            the activity log and report JSON. Unrecognized program
+                            values are kept but encode as all-zero one-hot. No
+                            retraining or ONNX contract change.
 Missing: numerics -> NaN (median-imputed in-graph),
                            categoricals -> "" (most-frequent fill in-graph).
                          Counts of missing/bad cells and skipped grade

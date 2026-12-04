@@ -187,3 +187,19 @@ Subsequent release events (all user-authorized): commit `2b9c0d5` pushed to `mai
 - [ ] Final completion report.
 
 **Unverified:** no browser/screenshot tool available — rendered layout and interaction not visually confirmed (disclosed). RF sample trees are tree ids 0–2, which may vote differently from the full ensemble; UI says so explicitly.
+
+---
+
+# Feature C — College-only data constraint
+
+**Request:** the models must not accept non-college records ("grade 12 below excluded").
+
+**Approach (approved by user):** runtime import guard, no retraining and no ONNX contract change.
+- `src/lib/collegeDataGuard.js` (new): normalizes program strings; `isNonCollege` matches `/^grade \d+$/i` (GRADE 11, GRADE 12, etc.); `classify` also labels programs outside the ONNX college vocabulary as `unrecognized`.
+- `src/App.jsx`: after feature mapping, `partition(rows)` splits accepted/excluded. Excluded rows never reach inference; all-excluded imports are rejected with a clear error; warnings show counts and unrecognized values; `dataAudit` stored for export.
+- `src/lib/onnxRunner.js`: defense-in-depth refusal if any non-college row reaches `predict()`.
+- `src/lib/reportExporter.js`: JSON export includes `data_audit` (counts, programs, sample IDs).
+- `src/components/Controls.jsx`: uploaded-file line shows excluded count.
+- `README.txt`: documents the constraint.
+
+**Verified (actually run):** real 71,036-row dataset → 882 non-college rows excluded (GRADE 11: 411, GRADE 12: 471), 70,154 college rows accepted; unrecognized programs ACT, BSBA-FM, DPE retained with warning; `npm run build` passed (`✓ built in 6.42s`); Node import-attribute check passed.

@@ -1,5 +1,6 @@
 import * as ort from 'onnxruntime-web'
 import { AppConfig } from '../config.js'
+import { CollegeDataGuard } from './collegeDataGuard.js'
 
 // Configure ORT exactly as original app.js: wasm only, single thread, pinned CDN paths (here via npm, wasm files resolved automatically).
 // Keep behavior: lazy sessions, badges via callbacks, file:// guidance, WebGL guard.
@@ -113,6 +114,11 @@ export class OnnxRunner {
   }
 
   predict(modelId, rows) {
+    // Defense in depth: no import path may feed senior-high records to a model.
+    const nonCollege = rows.find((r) => CollegeDataGuard.isNonCollege(r))
+    if (nonCollege) {
+      return Promise.reject(new Error(modelId + ': non-college record refused (program "' + nonCollege.program + '"). The models accept college programs only.'))
+    }
     return this.ensureModel(modelId)
       .then((session) => {
         const feeds = this.buildFeeds(rows)

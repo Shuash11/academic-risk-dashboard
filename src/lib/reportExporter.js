@@ -76,6 +76,7 @@ export const ReportExporter = {
           missing: "numerics NaN (median-imputed in-graph), categoricals '' (most-frequent fill in-graph)",
         },
         models: state.activeModels.map((m) => ({ id: m.id, file: m.file })),
+        data_audit: state.dataAudit || null,
         summary: state.summary,
         rows: state.rows.map((row, i) => {
           const perModel = {}

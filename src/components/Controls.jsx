@@ -96,7 +96,8 @@ export function Controls({
                     File uploaded — <span className="font-mono font-semibold">{uploadedFile.name}</span>
                   </p>
                   <p className="text-xs text-emerald-800">
-                    {uploadedFile.count.toLocaleString()} rows · headers mapped · <span className="font-medium">ready to run</span>
+                    {uploadedFile.count.toLocaleString()} college rows · headers mapped · <span className="font-medium">ready to run</span>
+                    {uploadedFile.excluded > 0 && <> · <span className="font-semibold text-amber-800">{uploadedFile.excluded.toLocaleString()} non-college excluded</span></>}
                   </p>
                 </div>
               </div>
