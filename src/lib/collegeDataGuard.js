@@ -23,6 +23,11 @@ const COLLEGE_PROGRAMS = new Set(
     .map(normalize)
 )
 
+// Real degree programs present in the CSV but absent from the trained one-hot
+// vocabulary. They are college records, so they must not be flagged as invalid;
+// the models simply encode them as an all-zero category slice.
+const EXTRA_COLLEGE_PROGRAMS = new Set(['bsba fm'])
+
 export const CollegeDataGuard = {
   normalize,
 
@@ -36,7 +41,7 @@ export const CollegeDataGuard = {
   classify(row) {
     const p = normalize(row && row.program)
     if (NON_COLLEGE_RE.test(p)) return 'non-college'
-    if (p === '' || COLLEGE_PROGRAMS.has(p)) return 'college'
+    if (p === '' || COLLEGE_PROGRAMS.has(p) || EXTRA_COLLEGE_PROGRAMS.has(p)) return 'college'
     return 'unrecognized'
   },
 

@@ -22,6 +22,9 @@ from sklearn.linear_model import LogisticRegression
 from config import (
     CATEGORICAL_FEATURES_S,
     MODEL_SPECS,
+    PROGRAM_CATEGORIES,
+    ENROLLMENT_CATEGORIES,
+    STANDING_CATEGORIES,
     NUMERIC_FEATURES_S,
     PARAM_GRIDS,
     RANDOM_STATE,
@@ -43,7 +46,11 @@ class PreprocessorFactory:
         categorical = SkPipeline(
             steps=[
                 ("impute", SimpleImputer(strategy="most_frequent")),
-                ("onehot", OneHotEncoder(handle_unknown="ignore", sparse_output=False)),
+                # Explicit program vocabulary: BSBA-FM is a college program that
+                # exists only in the 2025 holdout, so it must be declared here.
+                ("onehot", OneHotEncoder(
+                    categories=[PROGRAM_CATEGORIES, ENROLLMENT_CATEGORIES, STANDING_CATEGORIES],
+                    handle_unknown="ignore", sparse_output=False)),
             ]
         )
         return ColumnTransformer(

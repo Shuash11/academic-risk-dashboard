@@ -203,3 +203,18 @@ Subsequent release events (all user-authorized): commit `2b9c0d5` pushed to `mai
 - `README.txt`: documents the constraint.
 
 **Verified (actually run):** real 71,036-row dataset → 882 non-college rows excluded (GRADE 11: 411, GRADE 12: 471), 70,154 college rows accepted; unrecognized programs ACT, BSBA-FM, DPE retained with warning; `npm run build` passed (`✓ built in 6.42s`); Node import-attribute check passed.
+
+## C.2 Retrain so BSBA-FM is a real model category
+
+Follow-up request: BSBA-FM is a college program and must be learned by the models, not just accepted by the guard. BSBA-FM occurs only in 2025 (held-out test), so a train-derived vocabulary would never include it.
+
+Changes:
+- `training/config.py`: `DASHBOARD_DIR` now points to this repo (was a Downloads folder); explicit forced vocabularies `PROGRAM_CATEGORIES` (21 programs incl. BSBA-FM, ACT, DPE; excludes GRADE 11/12), `ENROLLMENT_CATEGORIES`, `STANDING_CATEGORIES`.
+- `training/pipeline.py`: `OneHotEncoder(categories=[...])` for all three categoricals → 45 transformed features (was 44).
+- `training/main.py`: excludes `GRADE <n>` rows after dataset build (646 rows removed before split) and keeps accounting/metrics consistent.
+- Full retrain of all 4 ONNX models with seed 42; regenerated `model_metrics.json`, `feature_importance.json`, `onnx_inputs.json`, `onnx_parity.json`, `verification_report.json`, `models/*` + `public/models/*`.
+- `src/lib/modelExplain.js` / `training/verify_explain.py`: dimension-independent math (45 features).
+- `src/lib/collegeDataGuard.js`: BSBA-FM/ACT/DPE now in the model vocabulary; no unrecognized programs remain.
+- `src/pages/ModelEvaluation.jsx`: badge shows 646 excluded non-college rows; `Training.jsx`: real new counts.
+
+**Actual results:** modelled 54,989; train 35,544 rows / 8,621 students / 3,996 at-risk (11.2%); test 19,445 rows / 8,613 students / 1,469 at-risk; best Naive Bayes + SMOTE recall 0.7842069435, precision 0.1195392757, F1 0.2074554295. ONNX parity on 9 real rows: LR max |ΔP| 4.0e-8, NB 7.7e-7, DT exact; BSBA-FM row computed 0.317192 = ONNX 0.317192.

@@ -35,7 +35,7 @@ export const AppConfig = {
     { name: 'High', min: 0.7, max: 1.0, css: 'band-high' },
   ],
   imputeReference: {
-    numericMedian: { gwa: 1.759, failed: 0, dropped: 0, units: 25, year: 2, nSubjects: 9, meanGrade: 1.7333333333333334, nFailedGrades: 0 },
+    numericMedian: { gwa: 1.761, failed: 0, dropped: 0, units: 25, year: 2, nSubjects: 9, meanGrade: 1.7375, nFailedGrades: 0 },
     categoricalMode: { program: 'BS CRIM', enrollHist: 'Enrollment #1', prevStanding: 'Good Standing' },
   },
   // No row cap: the full imported dataset is scored (panel revision #1).

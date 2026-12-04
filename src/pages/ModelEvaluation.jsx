@@ -163,6 +163,11 @@ export function ModelEvaluation() {
         <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 border border-slate-200">
           Dataset: {ds.total_rows.toLocaleString()} rows → {ds.student_semester_records.toLocaleString()} modelled (train {ds.train_rows.toLocaleString()} / test {ds.test_rows.toLocaleString()})
         </span>
+        {ds.excluded_non_college_rows > 0 && (
+          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-100 border border-amber-200 font-semibold text-amber-900">
+            College-only: {ds.excluded_non_college_rows.toLocaleString()} non-college rows excluded before training and inference
+          </span>
+        )}
         <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 border border-slate-200">
           Target: at-risk on the NEXT record (t+1)
         </span>

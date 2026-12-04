@@ -21,7 +21,8 @@ function logSumExp(values) {
   return max + Math.log(values.reduce((s, v) => s + Math.exp(v - max), 0))
 }
 
-// Convert one raw row into the graph's 44-value transformed feature vector.
+// Convert one raw row into the graph's transformed feature vector (feature
+// count comes from the ONNX preprocessing categories, currently 45).
 // Returns the intermediate values too, so the UI can show the real computation.
 export function buildVector(row, prep) {
   const numeric = []
@@ -61,10 +62,11 @@ export function transformedNames(prep) {
 // Binary Logistic Regression: the graph applies sigmoid to ONE score built
 // from the positive-class coefficients (verified against ONNX to ~3e-8).
 export function explainLR(vector, params, names) {
-  const weights = params.coefficients.slice(44)
+  const d = vector.length
+  const weights = params.coefficients.slice(d)
   let score = params.intercepts[1]
   const contributions = []
-  for (let j = 0; j < 44; j++) {
+  for (let j = 0; j < d; j++) {
     const contribution = f32(weights[j] * vector[j])
     score = f32(score + contribution)
     contributions.push({ name: names[j], value: vector[j], weight: weights[j], contribution })
@@ -86,19 +88,20 @@ export function explainLR(vector, params, names) {
 export function explainNB(vector, params, names) {
   const theta = params.theta
   const sigma = params.sigma
+  const d = vector.length
   const perFeature = []
   const scores = []
   for (let c = 0; c < 2; c++) {
     const contributions = []
     let total = params.jointi[c]
-    for (let j = 0; j < 44; j++) {
-      const s = sigma[c * 44 + j]
-      const d = f32(vector[j] - theta[c * 44 + j])
+    for (let j = 0; j < d; j++) {
+      const s = sigma[c * d + j]
+      const delta = f32(vector[j] - theta[c * d + j])
       let contribution
-      if (s <= 0) contribution = Math.abs(d) < 1e-6 ? 0 : -1e9
-      else contribution = f32(-0.5 * (f32(f32(d * d) / s) + Math.log(2 * Math.PI * s)))
+      if (s <= 0) contribution = Math.abs(delta) < 1e-6 ? 0 : -1e9
+      else contribution = f32(-0.5 * (f32(f32(delta * delta) / s) + Math.log(2 * Math.PI * s)))
       total = f32(total + contribution)
-      contributions.push({ name: names[j], value: vector[j], mean: theta[c * 44 + j], variance: s, contribution })
+      contributions.push({ name: names[j], value: vector[j], mean: theta[c * d + j], variance: s, contribution })
     }
     scores.push(total)
     perFeature.push(contributions)

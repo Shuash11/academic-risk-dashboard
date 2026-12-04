@@ -102,6 +102,12 @@ CSV import ............. Real-schema headers accepted (case-insensitive):
                             the activity log and report JSON. Unrecognized program
                             values are kept but encode as all-zero one-hot. No
                             retraining or ONNX contract change.
+                            RETRAINED (2026-12-05): 646 senior-high rows
+                            removed before modelling; BSBA-FM, ACT and DPE
+                            are now real one-hot categories (45 features).
+                            Train 35,544 rows / 8,621 students; test 19,445
+                            rows; best Naive Bayes recall 78.42%. All
+                            metrics, parity and contracts regenerated.
 Missing: numerics -> NaN (median-imputed in-graph),
                            categoricals -> "" (most-frequent fill in-graph).
                          Counts of missing/bad cells and skipped grade

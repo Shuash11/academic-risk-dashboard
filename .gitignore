@@ -37,3 +37,4 @@ coverage/
 # Python generated artifacts
 __pycache__/
 *.py[cod]
+models/_tmp_onnx/

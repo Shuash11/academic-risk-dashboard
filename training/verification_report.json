@@ -13,31 +13,31 @@
     "onnx": "1.22.0",
     "onnxruntime": "1.29.0"
   },
-  "best_model_story": "Naive Bayes (with_smote) by recall=0.8114",
+  "best_model_story": "Naive Bayes (with_smote) by recall=0.7842",
   "onnx_parity": {
     "decision_tree": {
       "pred_match": true,
-      "max_abs_proba_diff": 3.973642981325298e-08,
+      "max_abs_proba_diff": 4.0139436219277513e-08,
       "n_rows": 1500
     },
     "random_forest": {
-      "pred_match": true,
-      "max_abs_proba_diff": 0.060000017192742006,
+      "pred_match": false,
+      "max_abs_proba_diff": 0.06000006866336571,
       "n_rows": 1500
     },
     "logistic_regression": {
       "pred_match": true,
-      "max_abs_proba_diff": 9.345810880745375e-08,
+      "max_abs_proba_diff": 1.2993311870879154e-07,
       "n_rows": 1500
     },
     "naive_bayes": {
       "pred_match": true,
-      "max_abs_proba_diff": 2.777127370512389e-06,
+      "max_abs_proba_diff": 0.00026046817226499375,
       "n_rows": 1500
     }
   },
   "files": {
-    "model_metrics": "C:\\Users\\joashua\\Downloads\\academic_risk_dashboard\\public\\data\\model_metrics.json",
-    "feature_importance": "C:\\Users\\joashua\\Downloads\\academic_risk_dashboard\\public\\data\\feature_importance.json"
+    "model_metrics": "C:\\projects\\nigga\\academic-risk-dashboard\\public\\data\\model_metrics.json",
+    "feature_importance": "C:\\projects\\nigga\\academic-risk-dashboard\\public\\data\\feature_importance.json"
   }
 }

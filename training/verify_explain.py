@@ -105,11 +105,13 @@ def export_fixture(path, n=5):
         for record in csv.DictReader(fh):
             tags = []
             for key, wanted in [("Course/Program Enrolled", "AB ENGLISH"),
+                                ("Course/Program Enrolled", "BSBA-FM"),
                                 ("Enrollment History", "Enrollment #10"),
                                 ("Previous Academic Standing", "New/No Previous Record")]:
                 if record[key] == wanted:
                     tags.append(wanted)
-            if not tags or any(t in covered for t in tags):
+            new_tags = [t for t in tags if t not in covered]
+            if not new_tags:
                 continue
             nvals, mean, failed = grade_aggregates(record["Final Grades"])
             raw = [record["GWA"], record["Number of Failed Courses"], record["Number of Dropped Courses"],
@@ -117,8 +119,8 @@ def export_fixture(path, n=5):
             if not all(v == v for v in raw):
                 continue
             rows.append((record, raw))
-            covered.update(tags)
-            if len(covered) >= 3:
+            covered.update(new_tags)
+            if all(t in covered for t in ["BSBA-FM", "AB ENGLISH", "Enrollment #10", "New/No Previous Record"]):
                 break
 
     fixture = []
@@ -187,7 +189,8 @@ def main():
 
         if model_id == "logistic_regression":
             coef, intercept = entry["coefficients"], entry["intercepts"]
-            z1 = intercept[1] + sum(coef[44 + j] * vec[j] for j in range(44))
+            d = len(vec)
+            z1 = intercept[1] + sum(coef[d + j] * vec[j] for j in range(d))
             p1 = 1.0 / (1.0 + math.exp(-z1))
             mine = [1.0 - p1, p1]
             print("  reconstructed p=%s max diff=%.6g" % ([round(v, 6) for v in mine],
@@ -197,9 +200,9 @@ def main():
             logits = []
             for c in (0, 1):
                 ll = 0.0
-                for j in range(44):
-                    s = sigma[c * 44 + j]
-                    d = vec[j] - theta[c * 44 + j]
+                for j in range(len(vec)):
+                    s = sigma[c * len(vec) + j]
+                    d = vec[j] - theta[c * len(vec) + j]
                     if s <= 0:  # zero-variance one-hot: exact match = 0 contribution
                         ll += 0.0 if abs(d) < 1e-6 else -1e9
                     else:

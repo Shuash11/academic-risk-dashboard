@@ -65,7 +65,7 @@ export function RowHoverCard({ row, index, results, models, idLabel, position })
         <strong>Input grades/values:</strong> {raw}
       </p>
       <p className="mt-0.5 text-[0.62rem] text-slate-500">
-        Real uploaded values → model preprocessing → formula terms. Click the row for all 44 features.
+        Real uploaded values → model preprocessing → formula terms. Click the row for all transformed features.
       </p>
       {loading && <p className="mt-3 text-xs text-slate-500 italic">Loading model parameters…</p>}
       {error && <p className="mt-3 text-xs text-red-700">Model parameters unavailable: {error}</p>}

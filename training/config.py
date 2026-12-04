@@ -5,8 +5,11 @@ Prediction design (also exported into model_metrics.json):
   Target     = at-risk status observed in semester t+1.
 """
 
+import os
+
 CSV_PATH = r"C:\Users\joashua\Downloads\cleaned_student_data_hya.csv"
-DASHBOARD_DIR = r"C:\Users\joashua\Downloads\academic_risk_dashboard"
+# Artifacts belong in this repository, not a Downloads folder.
+DASHBOARD_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 RANDOM_STATE = 42
 THRESHOLD = 0.5  # classification threshold used for every reported metric
@@ -53,6 +56,19 @@ CATEGORICAL_FEATURES = [
     "Enrollment History",
     "Previous Academic Standing",  # standing carried INTO semester t (row t's own field)
 ]
+# Forced one-hot vocabulary for Course/Program Enrolled. BSBA-FM appears only
+# in the 2025 test year, so a training-fold-derived vocabulary would never
+# learn it. Senior-high programs (GRADE 11/12) are intentionally absent — the
+# college-only constraint excludes those records before training and inference.
+PROGRAM_CATEGORIES = [
+    "AB COMM", "AB ENGLISH", "AB POLSCI", "ACT", "BEED", "BS CRIM",
+    "BSBA-FM", "BSBA-HRDM", "BSBA-HRM", "BSBA-MM", "BSCS",
+    "BSED-ENGL", "BSED-FIL", "BSED-MAPEH", "BSED-MATH", "BSED-SOCSTUD",
+    "BSISM", "BSM", "BSOA", "DPE", "GEN  MID",
+]
+ENROLLMENT_CATEGORIES = ["Enrollment #%d" % i for i in range(1, 13)]
+STANDING_CATEGORIES = sorted(AT_RISK_STANDINGS | NOT_AT_RISK_STANDINGS)
+
 TARGET_COLUMN = "at_risk_t1"
 
 

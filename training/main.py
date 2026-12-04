@@ -101,7 +101,16 @@ def main():
     print("Raw rows: %d" % len(raw), flush=True)
     builder = DatasetBuilder()
     modelled = builder.build(raw)
+    # College-only constraint (panel): senior-high records never train the models.
+    non_college_mask = modelled["Course/Program Enrolled"].astype(str).str.strip().str.match(
+        r"(?i)^grade\s*\d+$", na=False)
+    excluded_non_college = int(non_college_mask.sum())
+    modelled = modelled.loc[~non_college_mask].copy()
     accounting = builder.accounting
+    # Keep accounting consistent with the filtered modelling frame.
+    accounting["modelled_rows"] = int(len(modelled))
+    accounting["at_risk_rows"] = int(modelled[TARGET_COLUMN].sum())
+    print("Excluded non-college rows: %d" % excluded_non_college, flush=True)
     print("Modelled rows: %d | excluded (no future): %d | at-risk rate: %.4f" % (
         accounting["modelled_rows"], accounting["excluded_no_future"],
         accounting["at_risk_rows"] / accounting["modelled_rows"]), flush=True)
@@ -257,6 +266,7 @@ def main():
             "student_semester_records": accounting["modelled_rows"],
             "rows_per_academic_year": {str(k): int(v) for k, v in per_year.items()},
             "excluded_no_future_target": accounting["excluded_no_future"],
+            "excluded_non_college_rows": excluded_non_college,
             "excluded_per_academic_year": {str(k): int(v)
                                            for k, v in excluded_years.items()},
             "train_rows": int(len(train_df)),

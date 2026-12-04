@@ -1,6 +1,6 @@
 {
   "status": "RETRAINED \u2014 leakage-free temporal evaluation",
-  "generated_at": "2026-09-25T02:19:02.459797+00:00",
+  "generated_at": "2026-12-04T17:39:27.998535+00:00",
   "models": {
     "dummy": {
       "label": "Dummy Classifier (stratified)",
@@ -16,154 +16,162 @@
       "features": [
         {
           "name": "mean_grade_t",
-          "importance": 0.4678822943877789
+          "importance": 0.4824258262639709
         },
         {
           "name": "Total_Units_Taken",
-          "importance": 0.10089146586267633
+          "importance": 0.08553938330032754
         },
         {
           "name": "Year_Level",
-          "importance": 0.07874694869945943
+          "importance": 0.07856430585580158
         },
         {
           "name": "Previous_Academic_Standing_Good_Standing",
-          "importance": 0.07168001234693128
+          "importance": 0.07237211461872856
         },
         {
           "name": "n_subjects_t",
-          "importance": 0.05915872538365303
+          "importance": 0.06878309662435969
         },
         {
           "name": "Course_Program_Enrolled_BS_CRIM",
-          "importance": 0.04033432949285561
+          "importance": 0.034392918876002744
         },
         {
           "name": "GWA",
-          "importance": 0.025635966064268722
+          "importance": 0.02661034856163391
         },
         {
           "name": "Previous_Academic_Standing_With_Failed_Courses",
-          "importance": 0.023041588961566297
+          "importance": 0.02314398673236269
         },
         {
           "name": "Course_Program_Enrolled_BSBA-HRM",
-          "importance": 0.020504471329367432
+          "importance": 0.017053421225376952
         },
         {
           "name": "Enrollment_History_Enrollment_#3",
-          "importance": 0.013911259143273052
+          "importance": 0.014056055169923795
         },
         {
           "name": "Number_of_Failed_Courses",
-          "importance": 0.011783800880887235
-        },
-        {
-          "name": "Enrollment_History_Enrollment_#2",
-          "importance": 0.009202723570925045
-        },
-        {
-          "name": "Course_Program_Enrolled_BSBA-MM",
-          "importance": 0.00800838272963775
+          "importance": 0.011563745423881229
         },
         {
           "name": "Enrollment_History_Enrollment_#4",
-          "importance": 0.0071341568859940065
-        },
-        {
-          "name": "Enrollment_History_Enrollment_#5",
-          "importance": 0.006599086231283691
-        },
-        {
-          "name": "Course_Program_Enrolled_GEN__MID",
-          "importance": 0.005806565628501407
-        },
-        {
-          "name": "Enrollment_History_Enrollment_#8",
-          "importance": 0.004825446399349645
-        },
-        {
-          "name": "Course_Program_Enrolled_BEED",
-          "importance": 0.00477354173729997
-        },
-        {
-          "name": "Number_of_Dropped_Courses",
-          "importance": 0.0046700174924927595
-        },
-        {
-          "name": "Course_Program_Enrolled_BSISM",
-          "importance": 0.004398459556476756
-        },
-        {
-          "name": "Course_Program_Enrolled_BSOA",
-          "importance": 0.0037800014731923593
-        },
-        {
-          "name": "Course_Program_Enrolled_BSED-MATH",
-          "importance": 0.0036315726643218744
-        },
-        {
-          "name": "Course_Program_Enrolled_GRADE_12",
-          "importance": 0.0030814165672733403
-        },
-        {
-          "name": "Course_Program_Enrolled_BSBA-HRDM",
-          "importance": 0.00302192102790693
-        },
-        {
-          "name": "Enrollment_History_Enrollment_#6",
-          "importance": 0.003019204175074135
-        },
-        {
-          "name": "Course_Program_Enrolled_BSED-FIL",
-          "importance": 0.00294395193743674
+          "importance": 0.008541861972977145
         },
         {
           "name": "Course_Program_Enrolled_BSCS",
-          "importance": 0.0027552640807516062
+          "importance": 0.007970515483449249
         },
         {
-          "name": "Course_Program_Enrolled_BSED-ENGL",
-          "importance": 0.0025714403105994814
+          "name": "Course_Program_Enrolled_GEN__MID",
+          "importance": 0.007870257764427286
         },
         {
-          "name": "Enrollment_History_Enrollment_#9",
-          "importance": 0.0012301785138870707
+          "name": "Enrollment_History_Enrollment_#6",
+          "importance": 0.005711439061033454
         },
         {
-          "name": "Course_Program_Enrolled_AB_ENGLISH",
-          "importance": 0.0011781430399574807
-        },
-        {
-          "name": "Enrollment_History_Enrollment_#1",
-          "importance": 0.0010287411214541218
-        },
-        {
-          "name": "n_failed_grades_t",
-          "importance": 0.0008616123587398489
-        },
-        {
-          "name": "Enrollment_History_Enrollment_#7",
-          "importance": 0.0006639005750961689
+          "name": "Course_Program_Enrolled_BSISM",
+          "importance": 0.0054060883781308884
         },
         {
           "name": "Previous_Academic_Standing_New_No_Previous_Record",
-          "importance": 0.0005145321145005712
+          "importance": 0.005045947001553331
         },
         {
-          "name": "Course_Program_Enrolled_AB_COMM",
-          "importance": 0.0004282982510730403
+          "name": "Enrollment_History_Enrollment_#2",
+          "importance": 0.004284497876998805
+        },
+        {
+          "name": "Course_Program_Enrolled_BSED-ENGL",
+          "importance": 0.003845902933622689
+        },
+        {
+          "name": "Course_Program_Enrolled_BEED",
+          "importance": 0.003680589976217262
+        },
+        {
+          "name": "Course_Program_Enrolled_BSBA-MM",
+          "importance": 0.0036460314441539112
+        },
+        {
+          "name": "Course_Program_Enrolled_BSBA-HRDM",
+          "importance": 0.003488511706650839
+        },
+        {
+          "name": "Course_Program_Enrolled_BSOA",
+          "importance": 0.0031899184231895124
+        },
+        {
+          "name": "Course_Program_Enrolled_BSED-FIL",
+          "importance": 0.00302727783379732
+        },
+        {
+          "name": "Enrollment_History_Enrollment_#8",
+          "importance": 0.0029508938080111905
+        },
+        {
+          "name": "n_failed_grades_t",
+          "importance": 0.0027543347001088084
+        },
+        {
+          "name": "Enrollment_History_Enrollment_#5",
+          "importance": 0.0026320415684068575
+        },
+        {
+          "name": "Course_Program_Enrolled_BSED-MATH",
+          "importance": 0.002523244955345167
+        },
+        {
+          "name": "Enrollment_History_Enrollment_#7",
+          "importance": 0.002332293765715278
+        },
+        {
+          "name": "Number_of_Dropped_Courses",
+          "importance": 0.0013972020628003972
+        },
+        {
+          "name": "Enrollment_History_Enrollment_#9",
+          "importance": 0.0012847461454391794
+        },
+        {
+          "name": "Previous_Academic_Standing_With_Dropped_Courses",
+          "importance": 0.0011433752342967845
+        },
+        {
+          "name": "Course_Program_Enrolled_AB_ENGLISH",
+          "importance": 0.0009527589987274421
+        },
+        {
+          "name": "Enrollment_History_Enrollment_#11",
+          "importance": 0.0009375561868784383
         },
         {
           "name": "Enrollment_History_Enrollment_#10",
-          "importance": 0.00018851527153666454
+          "importance": 0.0006012256742175235
         },
         {
-          "name": "Course_Program_Enrolled_GRADE_11",
-          "importance": 0.00011206373252034183
+          "name": "Enrollment_History_Enrollment_#1",
+          "importance": 0.00022177644599997979
+        },
+        {
+          "name": "Course_Program_Enrolled_AB_COMM",
+          "importance": 5.450794548177844e-05
         },
         {
           "name": "Course_Program_Enrolled_AB_POLSCI",
+          "importance": 0.0
+        },
+        {
+          "name": "Course_Program_Enrolled_ACT",
+          "importance": 0.0
+        },
+        {
+          "name": "Course_Program_Enrolled_BSBA-FM",
           "importance": 0.0
         },
         {
@@ -179,21 +187,17 @@
           "importance": 0.0
         },
         {
-          "name": "Enrollment_History_Enrollment_#11",
+          "name": "Course_Program_Enrolled_DPE",
           "importance": 0.0
         },
         {
           "name": "Enrollment_History_Enrollment_#12",
           "importance": 0.0
-        },
-        {
-          "name": "Previous_Academic_Standing_With_Dropped_Courses",
-          "importance": 0.0
         }
       ],
-      "top5_share": 0.778359446680499,
+      "top5_share": 0.7876847266631882,
       "variant": "with_smote",
-      "top5_share_statement": "Top-5 features hold 77.8% of total importance."
+      "top5_share_statement": "Top-5 features hold 78.8% of total importance."
     },
     "random_forest": {
       "label": "Random Forest",
@@ -201,554 +205,566 @@
       "features": [
         {
           "name": "mean_grade_t",
-          "importance": 0.2044267197584815
+          "importance": 0.19736623125209582
         },
         {
           "name": "GWA",
-          "importance": 0.18606161833439494
+          "importance": 0.19519876394836014
         },
         {
           "name": "Total_Units_Taken",
-          "importance": 0.09369981730655057
+          "importance": 0.09190808232399159
         },
         {
           "name": "n_subjects_t",
-          "importance": 0.0784808867058826
+          "importance": 0.07891690199575765
         },
         {
           "name": "Year_Level",
-          "importance": 0.054159189777914916
+          "importance": 0.05153211784483498
         },
         {
           "name": "Number_of_Failed_Courses",
-          "importance": 0.04754596553235198
+          "importance": 0.04978523457032591
         },
         {
           "name": "Previous_Academic_Standing_Good_Standing",
-          "importance": 0.03974889045673126
+          "importance": 0.0431432658503908
         },
         {
           "name": "n_failed_grades_t",
-          "importance": 0.03619589748618288
+          "importance": 0.03551761223416813
         },
         {
           "name": "Previous_Academic_Standing_With_Failed_Courses",
-          "importance": 0.03056721338743789
+          "importance": 0.02995649113901407
         },
         {
           "name": "Course_Program_Enrolled_BS_CRIM",
-          "importance": 0.025749055534662564
+          "importance": 0.027750342478665542
         },
         {
           "name": "Course_Program_Enrolled_BSISM",
-          "importance": 0.02186872064391626
+          "importance": 0.022450514470716238
         },
         {
           "name": "Number_of_Dropped_Courses",
-          "importance": 0.01769018519892055
+          "importance": 0.01693244202347398
         },
         {
           "name": "Enrollment_History_Enrollment_#3",
-          "importance": 0.013621030926855928
+          "importance": 0.014190085636671818
         },
         {
           "name": "Enrollment_History_Enrollment_#2",
-          "importance": 0.011741329880647909
+          "importance": 0.011647771091973328
         },
         {
           "name": "Course_Program_Enrolled_BSBA-HRM",
-          "importance": 0.01088711342109412
+          "importance": 0.010969497212527528
         },
         {
           "name": "Enrollment_History_Enrollment_#4",
-          "importance": 0.010309066337304114
+          "importance": 0.009965618691446899
         },
         {
           "name": "Enrollment_History_Enrollment_#5",
-          "importance": 0.010015088544727784
-        },
-        {
-          "name": "Course_Program_Enrolled_BSBA-MM",
-          "importance": 0.008783715252454567
+          "importance": 0.009715093682709936
         },
         {
           "name": "Course_Program_Enrolled_BSOA",
-          "importance": 0.008431898344361349
+          "importance": 0.008770191721155365
+        },
+        {
+          "name": "Course_Program_Enrolled_BSBA-MM",
+          "importance": 0.008688616870411458
         },
         {
           "name": "Course_Program_Enrolled_GEN__MID",
-          "importance": 0.008260611618495648
-        },
-        {
-          "name": "Enrollment_History_Enrollment_#6",
-          "importance": 0.007108466555337209
+          "importance": 0.008441470504952796
         },
         {
           "name": "Course_Program_Enrolled_BSCS",
-          "importance": 0.006813134345180821
+          "importance": 0.00765213169209698
+        },
+        {
+          "name": "Enrollment_History_Enrollment_#6",
+          "importance": 0.007320002420422822
         },
         {
           "name": "Enrollment_History_Enrollment_#1",
-          "importance": 0.006666408604194725
+          "importance": 0.006876444097698699
         },
         {
           "name": "Course_Program_Enrolled_BSED-ENGL",
-          "importance": 0.006222128550945277
-        },
-        {
-          "name": "Course_Program_Enrolled_BSED-FIL",
-          "importance": 0.005764307198510837
+          "importance": 0.0065765526279164335
         },
         {
           "name": "Previous_Academic_Standing_New_No_Previous_Record",
-          "importance": 0.005680541265534547
+          "importance": 0.006297070765611454
         },
         {
           "name": "Enrollment_History_Enrollment_#7",
-          "importance": 0.005524036081776413
+          "importance": 0.005244783886481374
         },
         {
-          "name": "Course_Program_Enrolled_AB_ENGLISH",
-          "importance": 0.0044824203528377425
+          "name": "Course_Program_Enrolled_BSED-FIL",
+          "importance": 0.005004089448130907
         },
         {
           "name": "Course_Program_Enrolled_BSED-SOCSTUD",
-          "importance": 0.004451179259414348
+          "importance": 0.0045043908290990755
         },
         {
           "name": "Course_Program_Enrolled_BEED",
-          "importance": 0.003971760041352638
+          "importance": 0.004240833591544212
         },
         {
-          "name": "Enrollment_History_Enrollment_#8",
-          "importance": 0.0032153594904072644
+          "name": "Course_Program_Enrolled_AB_ENGLISH",
+          "importance": 0.003985351792580526
         },
         {
           "name": "Course_Program_Enrolled_BSED-MATH",
-          "importance": 0.0031468841698603436
+          "importance": 0.003160032808124027
         },
         {
-          "name": "Course_Program_Enrolled_GRADE_12",
-          "importance": 0.002790298788054565
+          "name": "Enrollment_History_Enrollment_#8",
+          "importance": 0.0028212937339800017
         },
         {
           "name": "Course_Program_Enrolled_AB_COMM",
-          "importance": 0.002736376498824445
-        },
-        {
-          "name": "Course_Program_Enrolled_GRADE_11",
-          "importance": 0.0025525674921944423
-        },
-        {
-          "name": "Course_Program_Enrolled_AB_POLSCI",
-          "importance": 0.002298632008695549
-        },
-        {
-          "name": "Previous_Academic_Standing_With_Dropped_Courses",
-          "importance": 0.002280660180747881
+          "importance": 0.002582769412723606
         },
         {
           "name": "Enrollment_History_Enrollment_#9",
-          "importance": 0.002162788479072124
+          "importance": 0.00246772697474064
+        },
+        {
+          "name": "Previous_Academic_Standing_With_Dropped_Courses",
+          "importance": 0.002333375749165714
+        },
+        {
+          "name": "Course_Program_Enrolled_AB_POLSCI",
+          "importance": 0.002256913977155246
         },
         {
           "name": "Course_Program_Enrolled_BSBA-HRDM",
-          "importance": 0.0011730087072892071
-        },
-        {
-          "name": "Enrollment_History_Enrollment_#10",
-          "importance": 0.0009712754561628574
+          "importance": 0.0011553593082765413
         },
         {
           "name": "Course_Program_Enrolled_BSM",
-          "importance": 0.0009400933343439085
+          "importance": 0.0009886201023992776
+        },
+        {
+          "name": "Enrollment_History_Enrollment_#10",
+          "importance": 0.0008410446621385869
         },
         {
           "name": "Course_Program_Enrolled_BSED-MAPEH",
-          "importance": 0.0005936355659752829
+          "importance": 0.0006457760232116992
         },
         {
           "name": "Enrollment_History_Enrollment_#11",
-          "importance": 0.0002089968036685031
+          "importance": 0.00019761990319341682
         },
         {
           "name": "Enrollment_History_Enrollment_#12",
-          "importance": 1.0263202498084045e-06
+          "importance": 1.4706496646601136e-06
+        },
+        {
+          "name": "Course_Program_Enrolled_ACT",
+          "importance": 0.0
+        },
+        {
+          "name": "Course_Program_Enrolled_BSBA-FM",
+          "importance": 0.0
+        },
+        {
+          "name": "Course_Program_Enrolled_DPE",
+          "importance": 0.0
         }
       ],
-      "top5_share": 0.6168282318832246,
+      "top5_share": 0.6149220973650402,
       "variant": "with_smote",
-      "top5_share_statement": "Top-5 features hold 61.7% of total importance."
+      "top5_share_statement": "Top-5 features hold 61.5% of total importance."
     },
     "logistic_regression": {
       "label": "Logistic Regression",
       "method": "normalized absolute coefficients |coef|",
       "features": [
         {
-          "name": "Course_Program_Enrolled_GRADE_11",
-          "importance": 0.20719687201396392
-        },
-        {
           "name": "Course_Program_Enrolled_BSED-MAPEH",
-          "importance": 0.0820440533171268
+          "importance": 0.10647029216925956
         },
         {
           "name": "Course_Program_Enrolled_BSBA-HRDM",
-          "importance": 0.06395826022107132
-        },
-        {
-          "name": "Course_Program_Enrolled_GRADE_12",
-          "importance": 0.05717463294490363
-        },
-        {
-          "name": "Previous_Academic_Standing_Good_Standing",
-          "importance": 0.04072212567477027
+          "importance": 0.101838456374731
         },
         {
           "name": "Course_Program_Enrolled_BSED-FIL",
-          "importance": 0.03878696193501764
+          "importance": 0.06092591392477928
         },
         {
-          "name": "Course_Program_Enrolled_BSISM",
-          "importance": 0.038094537878068706
-        },
-        {
-          "name": "Course_Program_Enrolled_BS_CRIM",
-          "importance": 0.037756288434394866
-        },
-        {
-          "name": "Course_Program_Enrolled_AB_COMM",
-          "importance": 0.03093116759307316
-        },
-        {
-          "name": "Enrollment_History_Enrollment_#11",
-          "importance": 0.02893264892786941
-        },
-        {
-          "name": "mean_grade_t",
-          "importance": 0.026835657728862566
+          "name": "Previous_Academic_Standing_Good_Standing",
+          "importance": 0.05556694380938107
         },
         {
           "name": "Course_Program_Enrolled_BSOA",
-          "importance": 0.025216727210152386
+          "importance": 0.04659118908659105
         },
         {
-          "name": "Course_Program_Enrolled_BSCS",
-          "importance": 0.02336418136695338
+          "name": "Course_Program_Enrolled_BS_CRIM",
+          "importance": 0.04322963905866553
         },
         {
-          "name": "Enrollment_History_Enrollment_#3",
-          "importance": 0.023056027290623515
+          "name": "Course_Program_Enrolled_BSISM",
+          "importance": 0.042545361767110816
         },
         {
-          "name": "Course_Program_Enrolled_GEN__MID",
-          "importance": 0.02044086977894539
-        },
-        {
-          "name": "Enrollment_History_Enrollment_#8",
-          "importance": 0.020042698774448607
-        },
-        {
-          "name": "Enrollment_History_Enrollment_#7",
-          "importance": 0.019301003381450875
-        },
-        {
-          "name": "Course_Program_Enrolled_BSBA-HRM",
-          "importance": 0.0187607939677922
+          "name": "mean_grade_t",
+          "importance": 0.04251597968289007
         },
         {
           "name": "Course_Program_Enrolled_BSED-SOCSTUD",
-          "importance": 0.01866886831708183
+          "importance": 0.04189961845332515
+        },
+        {
+          "name": "Enrollment_History_Enrollment_#3",
+          "importance": 0.034908938071027754
         },
         {
           "name": "Enrollment_History_Enrollment_#10",
-          "importance": 0.018412627293600693
+          "importance": 0.03268602621135081
         },
         {
-          "name": "GWA",
-          "importance": 0.015847991436775923
-        },
-        {
-          "name": "Course_Program_Enrolled_BSED-ENGL",
-          "importance": 0.015138661049377524
-        },
-        {
-          "name": "Previous_Academic_Standing_With_Failed_Courses",
-          "importance": 0.015088681370790426
-        },
-        {
-          "name": "Course_Program_Enrolled_BSBA-MM",
-          "importance": 0.01381102952562668
-        },
-        {
-          "name": "Year_Level",
-          "importance": 0.013038428234375137
-        },
-        {
-          "name": "Enrollment_History_Enrollment_#2",
-          "importance": 0.01143994788642312
+          "name": "Enrollment_History_Enrollment_#11",
+          "importance": 0.030715229854650625
         },
         {
           "name": "Course_Program_Enrolled_AB_ENGLISH",
-          "importance": 0.010120184035265569
+          "importance": 0.02995511093499441
+        },
+        {
+          "name": "Course_Program_Enrolled_AB_COMM",
+          "importance": 0.02937707359721347
+        },
+        {
+          "name": "Enrollment_History_Enrollment_#7",
+          "importance": 0.028561364797913408
+        },
+        {
+          "name": "Course_Program_Enrolled_BSCS",
+          "importance": 0.02542801071159327
+        },
+        {
+          "name": "Previous_Academic_Standing_With_Failed_Courses",
+          "importance": 0.02284024738306812
+        },
+        {
+          "name": "Enrollment_History_Enrollment_#8",
+          "importance": 0.020979718804393095
+        },
+        {
+          "name": "Year_Level",
+          "importance": 0.018344616257130037
         },
         {
           "name": "Previous_Academic_Standing_With_Dropped_Courses",
-          "importance": 0.00989405287285241
+          "importance": 0.01630891481588855
         },
         {
-          "name": "Course_Program_Enrolled_BSED-MATH",
-          "importance": 0.009445694683655779
+          "name": "Enrollment_History_Enrollment_#2",
+          "importance": 0.01624853154566911
         },
         {
-          "name": "n_failed_grades_t",
-          "importance": 0.009142441297420421
+          "name": "GWA",
+          "importance": 0.015629019496641982
         },
         {
-          "name": "Enrollment_History_Enrollment_#5",
-          "importance": 0.005838726420392517
+          "name": "Course_Program_Enrolled_GEN__MID",
+          "importance": 0.014740876306483823
+        },
+        {
+          "name": "Course_Program_Enrolled_BSBA-HRM",
+          "importance": 0.014079127103074922
         },
         {
           "name": "Course_Program_Enrolled_AB_POLSCI",
-          "importance": 0.005674686875779055
-        },
-        {
-          "name": "Number_of_Dropped_Courses",
-          "importance": 0.004375562126634871
-        },
-        {
-          "name": "Course_Program_Enrolled_BEED",
-          "importance": 0.003953655757439403
-        },
-        {
-          "name": "Enrollment_History_Enrollment_#1",
-          "importance": 0.003274424742038812
-        },
-        {
-          "name": "Previous_Academic_Standing_New_No_Previous_Record",
-          "importance": 0.0032744247420291605
-        },
-        {
-          "name": "Enrollment_History_Enrollment_#12",
-          "importance": 0.002641558890977854
-        },
-        {
-          "name": "Enrollment_History_Enrollment_#9",
-          "importance": 0.00260011947251244
-        },
-        {
-          "name": "Number_of_Failed_Courses",
-          "importance": 0.002170544686354908
-        },
-        {
-          "name": "Enrollment_History_Enrollment_#4",
-          "importance": 0.0015017867638559453
-        },
-        {
-          "name": "Enrollment_History_Enrollment_#6",
-          "importance": 0.0007465932953055935
-        },
-        {
-          "name": "n_subjects_t",
-          "importance": 0.0007197455599325254
+          "importance": 0.013772807689000967
         },
         {
           "name": "Course_Program_Enrolled_BSM",
-          "importance": 0.0003068218622160495
+          "importance": 0.013488828694093838
+        },
+        {
+          "name": "n_failed_grades_t",
+          "importance": 0.013455416198509148
+        },
+        {
+          "name": "Enrollment_History_Enrollment_#5",
+          "importance": 0.008094450261014791
+        },
+        {
+          "name": "Enrollment_History_Enrollment_#9",
+          "importance": 0.007827894404501566
+        },
+        {
+          "name": "Course_Program_Enrolled_BSED-ENGL",
+          "importance": 0.007055658930916996
+        },
+        {
+          "name": "Course_Program_Enrolled_BSBA-MM",
+          "importance": 0.006781992267496206
+        },
+        {
+          "name": "Number_of_Dropped_Courses",
+          "importance": 0.006477624983536326
+        },
+        {
+          "name": "Enrollment_History_Enrollment_#4",
+          "importance": 0.00465276989522574
+        },
+        {
+          "name": "Course_Program_Enrolled_BEED",
+          "importance": 0.004601479876522875
+        },
+        {
+          "name": "Number_of_Failed_Courses",
+          "importance": 0.004568402514620651
+        },
+        {
+          "name": "Course_Program_Enrolled_BSED-MATH",
+          "importance": 0.004220965548402228
+        },
+        {
+          "name": "Enrollment_History_Enrollment_#12",
+          "importance": 0.002875462465461893
+        },
+        {
+          "name": "Enrollment_History_Enrollment_#1",
+          "importance": 0.002726625963381297
+        },
+        {
+          "name": "Previous_Academic_Standing_New_No_Previous_Record",
+          "importance": 0.002726625963360239
+        },
+        {
+          "name": "Enrollment_History_Enrollment_#6",
+          "importance": 0.001896899259139735
+        },
+        {
+          "name": "n_subjects_t",
+          "importance": 0.0016162232843243125
         },
         {
           "name": "Total_Units_Taken",
-          "importance": 0.0002572323617969016
+          "importance": 0.000773671582664411
+        },
+        {
+          "name": "Course_Program_Enrolled_ACT",
+          "importance": 0.0
+        },
+        {
+          "name": "Course_Program_Enrolled_BSBA-FM",
+          "importance": 0.0
+        },
+        {
+          "name": "Course_Program_Enrolled_DPE",
+          "importance": 0.0
         }
       ],
-      "top5_share": 0.45109594417183596,
+      "top5_share": 0.37139279536474196,
       "variant": "with_smote",
-      "top5_share_statement": "Top-5 features hold 45.1% of total importance."
+      "top5_share_statement": "Top-5 features hold 37.1% of total importance."
     },
     "naive_bayes": {
       "label": "Naive Bayes",
       "method": "normalized absolute class-conditional mean difference",
       "features": [
         {
-          "name": "GWA",
-          "importance": 0.1749009860448562
+          "name": "mean_grade_t",
+          "importance": 0.17174947801885007
         },
         {
-          "name": "mean_grade_t",
-          "importance": 0.1748380224674065
+          "name": "GWA",
+          "importance": 0.1717019383424987
         },
         {
           "name": "n_failed_grades_t",
-          "importance": 0.14410782320954543
+          "importance": 0.14234427296188645
         },
         {
           "name": "Number_of_Failed_Courses",
-          "importance": 0.1413488671751907
+          "importance": 0.13963878213662953
         },
         {
           "name": "Number_of_Dropped_Courses",
-          "importance": 0.09556984555523541
+          "importance": 0.09923925641906797
         },
         {
           "name": "Year_Level",
-          "importance": 0.04604619137180123
+          "importance": 0.050099508279993814
         },
         {
           "name": "Previous_Academic_Standing_Good_Standing",
-          "importance": 0.044234313604179565
+          "importance": 0.045651237194150984
         },
         {
           "name": "Previous_Academic_Standing_With_Failed_Courses",
-          "importance": 0.029025222049240046
+          "importance": 0.02847325289633564
         },
         {
           "name": "Course_Program_Enrolled_BSISM",
-          "importance": 0.023632386123834927
+          "importance": 0.022922272987879858
         },
         {
           "name": "Course_Program_Enrolled_BS_CRIM",
-          "importance": 0.017142263980258098
+          "importance": 0.016984517461675026
         },
         {
           "name": "Enrollment_History_Enrollment_#1",
-          "importance": 0.013739841829882268
+          "importance": 0.015723351718189293
         },
         {
           "name": "Previous_Academic_Standing_New_No_Previous_Record",
-          "importance": 0.013739841829882268
-        },
-        {
-          "name": "n_subjects_t",
-          "importance": 0.008079843680085394
-        },
-        {
-          "name": "Enrollment_History_Enrollment_#4",
-          "importance": 0.007794687960553158
+          "importance": 0.015723351718189293
         },
         {
           "name": "Course_Program_Enrolled_BSBA-MM",
-          "importance": 0.007741574977910224
+          "importance": 0.008054636313868657
+        },
+        {
+          "name": "Enrollment_History_Enrollment_#4",
+          "importance": 0.007433203355213972
         },
         {
           "name": "Course_Program_Enrolled_BSOA",
-          "importance": 0.006888742387902752
+          "importance": 0.006882067598545777
         },
         {
           "name": "Enrollment_History_Enrollment_#5",
-          "importance": 0.006557381697579973
+          "importance": 0.006619993354318107
         },
         {
           "name": "Course_Program_Enrolled_BSBA-HRM",
-          "importance": 0.005760370837867041
+          "importance": 0.006006867406055293
         },
         {
-          "name": "Enrollment_History_Enrollment_#2",
-          "importance": 0.004073190881936442
-        },
-        {
-          "name": "Course_Program_Enrolled_BSED-ENGL",
-          "importance": 0.00399680163033017
-        },
-        {
-          "name": "Course_Program_Enrolled_BSED-FIL",
-          "importance": 0.003937006751827191
-        },
-        {
-          "name": "Course_Program_Enrolled_AB_ENGLISH",
-          "importance": 0.00338974351893037
-        },
-        {
-          "name": "Enrollment_History_Enrollment_#6",
-          "importance": 0.0032040356573944705
-        },
-        {
-          "name": "Course_Program_Enrolled_BSED-SOCSTUD",
-          "importance": 0.0028472553967202876
-        },
-        {
-          "name": "Course_Program_Enrolled_BEED",
-          "importance": 0.0022245498843045442
-        },
-        {
-          "name": "Enrollment_History_Enrollment_#3",
-          "importance": 0.0021887613231470157
-        },
-        {
-          "name": "Enrollment_History_Enrollment_#7",
-          "importance": 0.0021807200626540063
-        },
-        {
-          "name": "Course_Program_Enrolled_GRADE_11",
-          "importance": 0.0019461556198652151
-        },
-        {
-          "name": "Course_Program_Enrolled_BSED-MATH",
-          "importance": 0.0016093164901831841
-        },
-        {
-          "name": "Previous_Academic_Standing_With_Dropped_Courses",
-          "importance": 0.0014692497250570814
-        },
-        {
-          "name": "Course_Program_Enrolled_AB_POLSCI",
-          "importance": 0.0013151275822325334
-        },
-        {
-          "name": "Course_Program_Enrolled_GEN__MID",
-          "importance": 0.001241831940715682
-        },
-        {
-          "name": "Course_Program_Enrolled_BSM",
-          "importance": 0.0008487653598021894
-        },
-        {
-          "name": "Course_Program_Enrolled_GRADE_12",
-          "importance": 0.0005965833170519132
+          "name": "n_subjects_t",
+          "importance": 0.0050224054470469634
         },
         {
           "name": "Total_Units_Taken",
-          "importance": 0.0004914643682775388
+          "importance": 0.004804905089499685
         },
         {
-          "name": "Course_Program_Enrolled_BSBA-HRDM",
-          "importance": 0.00035286215200154076
+          "name": "Course_Program_Enrolled_BSED-ENGL",
+          "importance": 0.004213984201924893
         },
         {
-          "name": "Enrollment_History_Enrollment_#10",
-          "importance": 0.0001886622144283044
+          "name": "Course_Program_Enrolled_BSED-FIL",
+          "importance": 0.003862215491619254
+        },
+        {
+          "name": "Enrollment_History_Enrollment_#6",
+          "importance": 0.003523992200708725
+        },
+        {
+          "name": "Course_Program_Enrolled_AB_ENGLISH",
+          "importance": 0.0034203482862032552
+        },
+        {
+          "name": "Course_Program_Enrolled_BSED-SOCSTUD",
+          "importance": 0.0029152671130198435
+        },
+        {
+          "name": "Enrollment_History_Enrollment_#3",
+          "importance": 0.002516017219699514
+        },
+        {
+          "name": "Enrollment_History_Enrollment_#7",
+          "importance": 0.002380493549333694
+        },
+        {
+          "name": "Enrollment_History_Enrollment_#2",
+          "importance": 0.0023165409886262943
+        },
+        {
+          "name": "Course_Program_Enrolled_BEED",
+          "importance": 0.002153249441427451
+        },
+        {
+          "name": "Course_Program_Enrolled_BSED-MATH",
+          "importance": 0.0015036236089667585
+        },
+        {
+          "name": "Previous_Academic_Standing_With_Dropped_Courses",
+          "importance": 0.0014546325796259937
+        },
+        {
+          "name": "Course_Program_Enrolled_AB_POLSCI",
+          "importance": 0.0011744372195302982
+        },
+        {
+          "name": "Course_Program_Enrolled_GEN__MID",
+          "importance": 0.0010394570877093198
+        },
+        {
+          "name": "Course_Program_Enrolled_BSM",
+          "importance": 0.000813712570709488
         },
         {
           "name": "Course_Program_Enrolled_BSCS",
-          "importance": 0.00017670078152519256
+          "importance": 0.0003657566955860232
         },
         {
-          "name": "Enrollment_History_Enrollment_#9",
-          "importance": 0.0001668419121521167
-        },
-        {
-          "name": "Course_Program_Enrolled_BSED-MAPEH",
-          "importance": 0.00014769815571581463
+          "name": "Course_Program_Enrolled_BSBA-HRDM",
+          "importance": 0.0003562369950244191
         },
         {
           "name": "Enrollment_History_Enrollment_#8",
-          "importance": 0.00013490612555403075
+          "importance": 0.00019752852456066746
+        },
+        {
+          "name": "Enrollment_History_Enrollment_#10",
+          "importance": 0.00018619152531002144
+        },
+        {
+          "name": "Course_Program_Enrolled_BSED-MAPEH",
+          "importance": 0.0001805752987471648
+        },
+        {
+          "name": "Enrollment_History_Enrollment_#9",
+          "importance": 0.00016307506877767062
         },
         {
           "name": "Course_Program_Enrolled_AB_COMM",
-          "importance": 7.919170922428109e-05
+          "importance": 0.00013593328470201373
         },
         {
           "name": "Enrollment_History_Enrollment_#11",
-          "importance": 2.883960295045406e-05
+          "importance": 3.5885921556980655e-05
         },
         {
           "name": "Enrollment_History_Enrollment_#12",
-          "importance": 1.553105280721191e-05
+          "importance": 1.554642673527241e-05
+        },
+        {
+          "name": "Course_Program_Enrolled_ACT",
+          "importance": 0.0
+        },
+        {
+          "name": "Course_Program_Enrolled_BSBA-FM",
+          "importance": 0.0
+        },
+        {
+          "name": "Course_Program_Enrolled_DPE",
+          "importance": 0.0
         }
       ],
-      "top5_share": 0.7307655444522343,
+      "top5_share": 0.7246737278789327,
       "variant": "with_smote",
-      "top5_share_statement": "Top-5 features hold 73.1% of total importance."
+      "top5_share_statement": "Top-5 features hold 72.5% of total importance."
     }
   }
 }
