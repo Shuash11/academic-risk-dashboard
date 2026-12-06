@@ -13,6 +13,7 @@ Vite + React 18 JSX + Tailwind 3. `src/main.jsx` → `src/App.jsx` runs 4 ONNX m
 - Lib parity: `src/lib/csvParser.js`, `featureMapper.js:10` `ALIASES`, `riskBands.js`, `signalNotes.js`, `reportExporter.js`, `onnxRunner.js:33` `executionProviders: ["wasm"]` — exact ports of original `app.js` logic.
 - UI: `src/components/Header.jsx` (badges), `Controls.jsx`, `StatusLog.jsx`, `Summary.jsx`, `Charts.jsx` (plain `<canvas>`), `ResultsTable.jsx` + drilldown, `ExportSection.jsx`. `src/App.jsx` holds all state and is the only orchestrator (mirrors old `DashboardApp`).
 - Models: keep `models/*.onnx` + `public/models/*` in sync (both at repo root and `public/`). Vite serves `public/` at `/`.
+- Feature-importance export: see `FEATURE_IMPORTANCE_HANDOFF.md` for the schema, provenance, rebuild steps, and agent rules. The 2026-12 export preserves the reported 2026-12-04 models (with-SMOTE from those fits, without-SMOTE from a reproduction); rebuild via `training/build_importance_export.py` or a full `training/main.py` run. Never hand-edit generated JSON.
 
 ## Hard rules
 - CPU/WASM only: `src/lib/onnxRunner.js:33` `["wasm"]`, `numThreads=1`. Never add WebGL.

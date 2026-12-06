@@ -34,7 +34,11 @@ from config import (
 )
 from data_loader import DataLoader
 from dataset_builder import DatasetBuilder
-from evaluator import Evaluator, ImportanceExtractor
+from evaluator import (
+    Evaluator,
+    ImportanceExtractor,
+    validate_importance_payload,
+)
 from exporter import ArtifactExporter, OnnxExporter
 from pipeline import ModelTrainer
 from splitter import TemporalSplitter
@@ -59,21 +63,6 @@ def package_versions():
 def display_name(raw_column, category=None):
     base = raw_column.replace(" ", "_").replace("/", "_")
     return base if category is None else "%s_%s" % (base, category)
-
-
-def readable_importance(raw_features):
-    """Map 'num__GWA'/'cat__X_v' names back to the dashboard's display convention."""
-    out = []
-    for item in raw_features:
-        name = item["name"]
-        if "__" in name:
-            _prefix, rest = name.split("__", 1)
-            out.append({"name": rest.replace(" ", "_").replace("/", "_"),
-                        "importance": item["importance"]})
-        else:
-            out.append({"name": name.replace(" ", "_").replace("/", "_"),
-                        "importance": item["importance"]})
-    return out
 
 
 def classification_report_from_cm(tn, fp, fn, tp):
@@ -176,17 +165,42 @@ def main():
         entry["best_params"] = entry["variants"][win_variant]["best_params"]
         entry["cv"] = entry["variants"][win_variant]["cv"]
 
-        # Importance from the winning variant's fitted pipeline.
-        imp = importance.extract(
-            model_id, trained[model_id][win_variant]["estimator"])
-        imp["features"] = readable_importance(imp["features"])
-        imp["variant"] = win_variant
-        imp["top5_share_statement"] = (
-            "Top-5 features hold %.1f%% of total importance." % (imp["top5_share"] * 100)
-        ) if imp["features"] else "No learned feature signal (baseline)."
-        importance_payload[model_id] = {"label": label, **imp}
-        entry["importance_method"] = imp["method"]
-        entry["importance_top5_share"] = imp["top5_share"]
+        # Importance from BOTH fitted variants, read from each pipeline's
+        # transformed feature matrix (no estimated or hand-assigned values).
+        imp_by_variant = {}
+        for variant in ("without_smote", "with_smote"):
+            imp = importance.extract(
+                model_id, trained[model_id][variant]["estimator"])
+            imp["top5_share_statement"] = (
+                "Top-5 features hold %.1f%% of total importance."
+                % (imp["top5_share"] * 100)
+            ) if imp["features"] else (
+                "Feature importance is not applicable: the baseline learns no "
+                "feature signal."
+            )
+            imp_by_variant[variant] = imp
+        winning_imp = imp_by_variant[win_variant]
+        importance_payload[model_id] = {
+            "label": label,
+            "method": winning_imp["method"],
+            "applicable": winning_imp["applicable"],
+            "variant": win_variant,
+            "winning_variant": win_variant,
+            # Backward-compatible top-level view (winning variant) kept for the
+            # dashboard page ...
+            "features": winning_imp["features"],
+            "top5_share": winning_imp["top5_share"],
+            "top5_share_statement": winning_imp["top5_share_statement"],
+            # ... plus the complete per-variant ranking for the manuscript.
+            "variants": imp_by_variant,
+        }
+        entry["importance_method"] = winning_imp["method"]
+        entry["importance_top5_share"] = winning_imp["top5_share"]
+        # The metrics export itself carries the complete ranking (panel request).
+        entry["importance"] = {
+            key: value for key, value in importance_payload[model_id].items()
+            if key != "label"
+        }
         results[model_id] = entry
 
         # 5. ONNX export (real models only) ------------------------------
@@ -205,6 +219,14 @@ def main():
                 **_parity, "variant_exported": win_variant}
             onnx_tmp[model_id] = real_tmp
             exporter.mirror_onnx(model_id, real_tmp)
+
+    # Fail the run if the exported ranking is structurally inconsistent
+    # (ranks, score sums, LR coefficients, Dummy N/A, both variants).
+    importance_problems = validate_importance_payload(importance_payload)
+    if importance_problems:
+        raise AssertionError(
+            "importance export failed validation: %s"
+            % "; ".join(importance_problems))
 
     _, best_id, best_variant = winner
     best = results[best_id]
@@ -394,6 +416,9 @@ def main():
         "temporal_separation": "pass (train %s vs test %s, no year overlap)" % (
             list(TRAIN_YEARS), list(TEST_YEARS)),
         "confusion_matrix_arithmetic": "pass (sklearn cross-check asserts in Evaluator)",
+        "importance_schema": ("pass (ranks 1..N, normalized scores sum to 1, "
+                              "both SMOTE variants, LR coefficients included, "
+                              "Dummy marked not applicable)"),
         "dummy_present": all("dummy" in d for d in (results, importance_payload)),
         "versions_recorded": versions,
         "best_model_story": "%s (%s) by recall=%.4f" % (

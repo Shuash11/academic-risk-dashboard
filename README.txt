@@ -27,8 +27,11 @@ models/           4 retrained ONNX models (opset 14) + contracts:
                                               labels exact on every row;
                                               RF proba diff ~6e-2 explained)
 public/data/      model_metrics.json (dataset, prediction design, leakage
-                  guards, degenerate-target audit, per-model metrics),
-                  feature_importance.json (per-model method + top-5 share).
+                  guards, degenerate-target audit, per-model metrics, and the
+                  full ranked feature-importance block),
+                  feature_importance.json (per-model method, both SMOTE
+                  variants, and every ranked transformed feature with its
+                  score; LR also carries signed coefficients).
 src/              React app (App.jsx + components/ + lib/ + pages/).
 README.txt        This file.
 training/         The leakage-free retraining pipeline (Python source +
@@ -170,6 +173,36 @@ VERIFICATION (retrained pipeline; see training/verification_report.json)
   without error on all 4 graphs, confirming the in-graph median imputation
   the frontend relies on (train medians: n_subjects_t 9.0, mean_grade_t
   ~1.7333, n_failed_grades_t 0.0).
+
+FEATURE IMPORTANCE EXPORT
+------------------------------------------------------------------------------
+public/data/feature_importance.json and the `importance` block in
+model_metrics.json are written from the fitted pipelines during training —
+never estimated or manually assigned. Each model lists BOTH variants
+(without_smote, with_smote); every feature entry carries:
+  rank              1 = most important (complete list, descending)
+  name              dashboard display name (e.g. Course_Program_Enrolled_BSCS)
+  transformed_name  exact preprocessed name (cat__Course_Program_Enrolled_BSCS)
+  source            original CSV column (e.g. Course/Program Enrolled)
+  category          one-hot category, or null for numeric features
+  encoding          "numeric" or "one_hot"
+  value             raw model score (Gini, |coef|, or |mean difference|)
+  importance        normalized share of total (sums to 1.0 per model x variant)
+Logistic Regression adds coefficient (signed) and abs_coefficient. Signs are
+class-1 (at-risk) minus class-0 for both LR coefficients and NB mean
+differences. The Dummy baseline is marked applicable: false — feature
+importance is not applicable.
+
+The 2026-12-06 revision export preserves the reported 2026-12-04 models:
+with-SMOTE importances were extracted from those fitted models; the
+without-SMOTE importances come from a seed-42 reproduction whose confusion
+matrices match the reported no-SMOTE metrics. Provenance is recorded in the
+`importance_export` block. A full `training/main.py` run regenerates both
+variants from one fit, but its metrics can differ slightly from the reported
+export because of environment-level floating-point differences.
+
+The dashboard Feature Importance page shows both variants, the complete ranked
+table, and a CSV download of the current model × variant.
 
 LIMITS
 ------------------------------------------------------------------------------

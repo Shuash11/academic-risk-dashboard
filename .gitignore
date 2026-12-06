@@ -16,6 +16,9 @@ screenshots/
 playwright.config.*
 cypress.config.*
 
+# Nested standalone repo (academic-risk-study) - never commit here
+academic-risk-study/
+
 # OS junk
 .DS_Store
 Thumbs.db
